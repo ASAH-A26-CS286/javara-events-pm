@@ -2,7 +2,7 @@
 
 > Sumber: [04-tech-stack-checklist.md](04-tech-stack-checklist.md). ID quest di dokumen ini mengikuti ID di checklist tersebut.
 >
-> **Catatan:** Daftar quest per model berbasis checklist. Bagian **Output akhir** tiap model sudah disesuaikan dengan use case Javara ([05-javara-use-case.md](05-javara-use-case.md)). Dokumen ini sudah disinkronkan dengan [wbs.md](wbs.md) v3.0; nomor WBS tiap model tercantum di judul bagiannya.
+> **Catatan:** Daftar quest per model berbasis checklist. Bagian **Output akhir** tiap model sudah disesuaikan dengan use case Javara ([05-javara-use-case.md](05-javara-use-case.md)). Dokumen ini sudah disinkronkan dengan [wbs.md](wbs.md) v3.2; nomor WBS tiap model tercantum di judul bagiannya.
 
 ---
 
@@ -48,7 +48,7 @@ Model ini wajib dibangun sendiri. Model jadi dari TensorFlow Hub/sejenisnya ([MQ
   - **[SQ-DS-B03]** Kamus data
   - **[SQ-DS-B04]** Pembagian train/test tanpa kebocoran data
 
-> **Output akhir (Javara):** Model klasifikasi intent 5 kelas di endpoint `POST /predict-intent` (dipanggil di dalam `/chat`) dengan response `{ intent, confidence }`. Model ini menjadi *router* bot Telegram Javara, yaitu bot yang sama dengan reminder H-1:
+> **Output akhir (Javara):** Model klasifikasi intent 5 kelas di endpoint `POST /predict-intent` (dipanggil di dalam `/chat`) dengan response `{ intent, confidence }`. Model ini menjadi *router* chatbot "Tanya Javara" di dua kanal: widget chat di website dan bot Telegram (bot yang sama dengan reminder H-1):
 >
 > | Intent | Contoh pesan | Dijawab oleh | Pakai LLM? |
 > |---|---|---|---|
@@ -134,7 +134,7 @@ Model ini tidak berasal dari quest di checklist, tetapi dari MVP use case Javara
   - **[SQ-FS-07]** Riwayat hasil inferensi Gen AI disimpan ke database
   - **[SQ-FS-10]** Kegagalan layanan Gen AI ditangani
 
-> **Output akhir (Javara):** Chatbot RAG di bot Telegram Javara lewat endpoint `POST /chat`, dipakai peserta dan calon pengunjung.
+> **Output akhir (Javara):** Chatbot RAG di widget chat website dan bot Telegram Javara lewat endpoint `POST /chat`, dipakai peserta dan calon pengunjung.
 >
 > - **Hanya intent `info_javara` yang masuk RAG.** Data yang berubah-ubah (jadwal, kuota event) selalu diambil langsung dari database BE, sehingga bot tidak menjawab dengan jadwal lama yang tersimpan di dokumen.
 > - **Peran Gemini API:** menjadi **cadangan** generator RAG jika SLM lokal (Generatif #3) gagal atau melewati batas waktu.

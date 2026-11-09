@@ -3,7 +3,7 @@
 **Proyek:** Prototype Event Management & AI-Powered Promotional Content Javara
 **ID Tim:** A26-CS286
 **Periode pengerjaan:** 20 November – 20 Desember 2026
-**Versi:** v3.0 (10 November 2026)
+**Versi:** v3.2 (10 November 2026)
 
 ## Struktur Tingkatan
 
@@ -22,7 +22,9 @@
 > - **Dua service AI:**
 >   - `javara-events-ai` (FastAPI): `/predict-intent`, `/predict-sentiment`, `/generate-caption`, `/generate-image`, dan `/chat`. Dokumentasi API otomatis tersedia di `/docs`.
 >   - `javara-events-slm` (Ollama): SLM untuk RAG, dideploy sebagai service Cloud Run terpisah dan hanya bisa dipanggil oleh `javara-events-ai`.
-> - **Bot Telegram** dipakai untuk reminder H-1, permintaan feedback H+1, dan chatbot. Back-end menjadi penghubung, sehingga token bot dan API key tetap di server. Back-end mengirim konteks event (event yang diikuti peserta dan event mendatang) ke `/chat`, sehingga service AI tidak perlu memanggil database.
+> - **Chatbot "Tanya Javara" punya dua kanal:** widget chat di website (bisa dicoba langsung di browser tanpa akun) dan bot Telegram. Keduanya memanggil `/chat` yang sama lewat back-end. Back-end mengirim konteks event ke `/chat` (event yang sedang dibuka atau diikuti peserta, dan event mendatang), sehingga service AI tidak perlu memanggil database.
+> - **Bot Telegram** juga dipakai untuk reminder H-1 dan permintaan feedback H+1. Back-end menjadi penghubung, sehingga token bot dan API key tetap di server.
+> - **Status fitur:** chatbot dengan routing intent (kedua kanal) adalah **wajib** karena memuat model AI utama. RAG + SLM (WBS 8), model sentimen dan feedback H+1 (WBS 9), serta reminder H-1 adalah **tambahan**.
 
 **Keterangan waktu:** M1 = 20–26 Nov · M2 = 27 Nov–3 Des · M3 = 4–10 Des · M4 = 11–20 Des
 
@@ -36,7 +38,7 @@
 | 1.1 | Perencanaan & koordinasi |  |  |  |
 | 1.1.1 | Setup Notion task board | Naufal |  | M1 |
 | 1.1.2 | Setup GitHub organization, repo private, team, aturan branch | Naufal |  | M1 |
-| 1.1.3 | Kontrak API (endpoint, format request/response, kode error) untuk BE ↔ AI service, termasuk `/predict-intent`, `/predict-sentiment`, `/generate-*`, `/chat` (beserta konteks event yang dikirim BE), dan endpoint data dashboard | Bardana | Naufal, Aminadab, Krisna | M1 (≤23 Nov) |
+| 1.1.3 | Kontrak API (endpoint, format request/response, kode error) untuk BE ↔ AI service, termasuk `/predict-intent`, `/predict-sentiment`, `/generate-*`, `/chat` (beserta kanal web/Telegram dan konteks event yang dikirim BE), dan endpoint data dashboard | Bardana | Naufal, Aminadab, Krisna | M1 (≤23 Nov) |
 | 1.1.4 | Kontrak data: nama kolom, tipe, satuan, dan aturan nilai dataset synthetic (event, pendaftaran, kehadiran, feedback) yang dipakai bersama oleh BE (seed), DS (analisis), dan AE (model) | Krisna | Bardana, Aminadab | M1 (≤21 Nov) |
 | **2** | **Desain UI/UX** | **Farrel** |  |  |
 | 2.1 | Design system |  |  |  |
@@ -44,7 +46,7 @@
 | 2.1.2 | Palet warna, tipografi | Farrel |  | M1 |
 | 2.1.3 | Dokumen alasan desain: sumber palet (diturunkan dari identitas visual Javara), pasangan font judul & isi, kontras teks ≥4.5:1 (WCAG AA), breakpoint mobile/tablet/desktop | Farrel |  | M1 |
 | 2.2 | Mockup, versi mobile & desktop |  |  |  |
-| 2.2.1 | Mockup halaman peserta (daftar event, detail, form, halaman sukses + Telegram, bantuan) | Farrel |  | M1 |
+| 2.2.1 | Mockup halaman peserta (daftar event, detail, form, halaman sukses + Telegram, widget chat "Tanya Javara", bantuan) | Farrel |  | M1 |
 | 2.2.2 | Mockup halaman admin (event, pendaftar, kehadiran, generator, dashboard + panel feedback peserta, bantuan) | Farrel |  | M1 |
 | **3** | **Front-End** | **Farrel** |  |  |
 | 3.1 | Fondasi aplikasi |  |  |  |
@@ -56,6 +58,7 @@
 | 3.2.3 | Halaman sukses daftar  | Farrel |  | M3 |
 | 3.2.4 | Update form pendaftaran: centang opsional "Kirim pengingat dan permintaan feedback via Telegram" | Farrel |  | M3 |
 | 3.2.5 | Update halaman sukses daftar: tombol "Aktifkan pengingat Telegram" (deep link), tautan "Tanya lewat Telegram" | Farrel |  | M3 |
+| 3.2.6 | Widget chat "Tanya Javara" di halaman daftar dan detail event: kirim pesan, tampilkan balasan, status sedang memproses/gagal, label "Asisten otomatis"; sesi anonim tanpa login | Farrel | Aminadab | M3 (≤9 Des) |
 | 3.3 | Halaman admin |  |  |  |
 | 3.3.1 | Halaman login admin | Farrel |  | M2 |
 | 3.3.2 | Form buat/ubah event | Farrel |  | M2 |
@@ -72,7 +75,7 @@
 | **4** | **Back-End** | **Bardana** |  |  |
 | 4.1 | Database |  |  |  |
 | 4.1.1 | Setup Express, PostgreSQL, Prisma, Joi | Bardana |  | M1 |
-| 4.1.2 | Skema tabel: `events`, `registrations`, `attendances`, `feedbacks` (teks, sentimen, confidence, waktu), `promo_drafts` (+ path gambar, model yang dipakai), `admins`, `telegram_links` (+ status menunggu feedback), `chat_logs` | Bardana |  | M1 |
+| 4.1.2 | Skema tabel: `events`, `registrations`, `attendances`, `feedbacks` (teks, sentimen, confidence, waktu), `promo_drafts` (+ path gambar, model yang dipakai), `admins`, `telegram_links` (+ status menunggu feedback), `chat_logs` (+ kanal web/Telegram) | Bardana |  | M1 |
 | 4.1.3 | Migrasi dan seed dari dataset synthetic v1 (5.1.1) | Bardana |  | M1 (24–26 Nov) |
 | 4.2 | API inti (`/api/v1/...`) |  |  |  |
 | 4.2.1 | CRUD event | Bardana |  | M1 |
@@ -107,6 +110,8 @@
 | 4.7.7 | Penanganan gagal kirim (bot diblokir user, rate limit) + log | Bardana |  | M3 |
 | 4.7.8 | Job feedback H+1: Cloud Scheduler 1×/hari → kirim *"Bagaimana kesan kamu di event X?"* ke peserta yang tercatat hadir dan tertaut → set status menunggu feedback (berlaku 48 jam) → catat `feedback_requested_at` agar tidak terkirim dobel | Bardana |  | M3 |
 | 4.7.9 | Balasan saat status menunggu feedback disimpan ke `feedbacks` (tidak diteruskan ke `/chat`), diklasifikasi lewat 4.4.1, bot membalas terima kasih, lalu status dihapus | Bardana |  | M3 |
+| 4.8 | Kanal chat web |  |  |  |
+| 4.8.1 | Endpoint publik `POST /api/v1/chat`: validasi Joi (pesan wajib, panjang maksimum), rate limit per IP/sesi, kirim pesan + konteks event (event yang sedang dibuka + event mendatang) ke `/chat`, simpan ke `chat_logs` dengan kanal `web`. Intent `hubungi_admin` dari web dijawab dengan arahan ke bot Telegram, karena pengguna web anonim tidak bisa dibalas admin | Bardana |  | M3 |
 | **5** | **Data Science** | **Krisna** |  |  |
 | 5.1 | Penyiapan data |  |  |  |
 | 5.1.1 | Rancang asumsi dan buat data synthetic sesuai kontrak data 1.1.4 (≥300 event beserta pendaftaran, kehadiran, dan teks feedback peserta) | Krisna |  | M1 (serah ≤23 Nov) |
@@ -129,7 +134,7 @@
 | 6.1 | Fondasi service |  |  |  |
 | 6.1.1 | Setup service FastAPI `javara-events-ai` (router `/predict-intent`, `/predict-sentiment`, `/generate-*`, `/chat`) + mock `/predict-intent`, `/predict-sentiment`, dan `/chat` sesuai kontrak agar BE bisa integrasi lebih awal | Aminadab |  | M1 |
 | 6.2 | Persiapan model |  |  |  |
-| 6.2.1 | Definisi 5 intent & aturan routing + kontrak `/chat`: `tanya_event` → data event dari konteks BE · `cara_daftar` → jawaban template + tautan · `info_javara` (toko Kemang, produk, Javara Culture) → RAG · `hubungi_admin` → diteruskan ke admin · `di_luar_konteks` → ditolak dengan sopan | Aminadab | Bardana | ≤21 Nov |
+| 6.2.1 | Definisi 5 intent & aturan routing + kontrak `/chat`: `tanya_event` → data event dari konteks BE · `cara_daftar` → jawaban template + tautan · `info_javara` (toko Kemang, produk, Javara Culture) → RAG · `hubungi_admin` → diteruskan ke admin (Telegram) atau arahan ke bot Telegram (web) · `di_luar_konteks` → ditolak dengan sopan | Aminadab | Bardana | ≤21 Nov |
 | 6.2.2 | Preprocessing teks (lowercase, normalisasi slang, TF-IDF) pada dataset 5.5.1 + cek keseimbangan kelas | Aminadab |  | 29–30 Nov |
 | 6.2.3 | Model baseline (mis. TF-IDF + Multinomial Naive Bayes) | Aminadab |  | 1 Des |
 | 6.3 | Pengembangan model (scikit-learn) |  |  |  |
@@ -181,7 +186,7 @@
 | 10.1 | Integrasi |  |  |  |
 | 10.1.1 | Integrasi FE ↔ BE | Farrel | Bardana | M2–M3 |
 | 10.1.2 | Integrasi BE ↔ service `javara-events-ai` | Bardana | Aminadab | M3 |
-| 10.1.3 | Integrasi Telegram ↔ BE ↔ `/chat` (routing intent) | Bardana | Aminadab | 8–10 Des |
+| 10.1.3 | Integrasi kanal chat (widget web dan Telegram) ↔ BE ↔ `/chat` (routing intent) | Bardana | Aminadab, Farrel | 8–10 Des |
 | 10.1.4 | Alur end-to-end pertama berjalan | Semua |  | 10 Des |
 | 10.1.5 | Alur feedback: job H+1 → balasan peserta → `/predict-sentiment` → panel feedback di dashboard | Bardana | Krisna | 11–12 Des |
 | 10.2 | Deploy |  |  |  |
@@ -194,8 +199,8 @@
 | 10.2.7 | Cek akses lewat HP | Zaky |  | M3 |
 | **11** | **Pengujian** | **Semua (koordinator: Aminadab)** |  |  |
 | 11.1 | Uji fungsional |  |  |  |
-| 11.1.1 | Uji endpoint dengan input valid dan tidak valid lewat Swagger, berdasarkan daftar kasus uji dari PJ fitur; bug dilaporkan ke pembuat kode | Krisna | Bardana | M3 |
-| 11.1.2 | Uji UI dan pesan umpan balik berdasarkan daftar kasus uji dari PJ fitur; bug dilaporkan ke pembuat kode | Zaky | Farrel | M3 |
+| 11.1.1 | Uji endpoint dengan input valid dan tidak valid lewat Swagger, berdasarkan daftar kasus uji dari PJ fitur; dilakukan bertahap setiap fitur selesai (fitur M1–M2 mulai 27 Nov); bug dilaporkan ke pembuat kode | Krisna | Bardana | M2–M3 |
+| 11.1.2 | Uji UI (termasuk widget chat) dan pesan umpan balik berdasarkan daftar kasus uji dari PJ fitur; dilakukan bertahap setiap fitur selesai (fitur M1–M2 mulai 27 Nov); bug dilaporkan ke pembuat kode | Zaky | Farrel | M2–M3 |
 | 11.1.3 | Uji upload/unduh gambar dan signed URL kedaluwarsa | Krisna | Bardana | M3 |
 | 11.1.4 | Uji Telegram: penautan, reminder H-1, feedback H+1 (balasan tidak masuk ke `/chat`), `/stop`, gagal kirim | Krisna | Bardana | M3 |
 | 11.2 | Uji data dan model |  |  |  |
@@ -232,7 +237,7 @@
 3. **Model AI utama, klasifikasi intent:** keseimbangan kelas, tabel perbandingan ≥2 model dengan metrik yang sama (F1-macro), hasil hyperparameter tuning dan augmentasi (sebelum vs sesudah), confusion matrix, ambang confidence, dan alasan pemilihan model terbaik.
 4. **Model sentimen feedback:** keseimbangan kelas, tabel perbandingan 2 model (F1), dan alasan pemilihan.
 5. **Generator konten:** provider & model yang dipakai (Gemini utama, Claude cadangan caption), konfigurasi prompt (template + few-shot), aturan model routing & fallback, pipeline penempelan teks dengan Pillow, rasio 4:5 dan 9:16.
-6. **Chatbot:** daftar intent & aturan routing, konfigurasi RAG (embedding, ChromaDB, prompt), SLM yang dipakai beserta alasan biaya, tabel perbandingan SLM vs Gemini (ketepatan, halusinasi, latensi), rantai fallback, tabel hasil 10 pertanyaan di luar konteks.
+6. **Chatbot:** kanal (widget web dan Telegram), daftar intent & aturan routing, konfigurasi RAG (embedding, ChromaDB, prompt), SLM yang dipakai beserta alasan biaya, tabel perbandingan SLM vs Gemini (ketepatan, halusinasi, latensi), rantai fallback, tabel hasil 10 pertanyaan di luar konteks.
 7. **Dokumentasi API:** tautan `/docs` online, contoh request/response, kode error, cara autentikasi (API key internal).
 8. **Hasil evaluasi draft promosi** (7.4).
 9. **Keterbatasan:** model dilatih dari data synthetic, ketergantungan pada kuota API, knowledge base terbatas pada info publik, SLM di CPU lambat dan punya *cold start*.
@@ -264,7 +269,7 @@ Catatan:
 | 30 Nov | SLM terpilih |
 | 3 Des | Dataset feedback, knowledge base, dan service SLM siap |
 | 7 Des | `/predict-intent` memakai model asli |
-| 10 Des | Alur end-to-end pertama dan routing intent di Telegram berjalan; **titik putus scope WBS 8 dan 9** |
+| 10 Des | Alur end-to-end pertama dan routing intent di widget web dan Telegram berjalan; **titik putus scope WBS 8 dan 9** |
 | 13 Des | Uji end-to-end menyeluruh selesai; batas sesi mentoring |
 | 17 Des | Code freeze |
 | 20 Des, 23.59 WIB | Pengumpulan Project Brief dan seluruh deliverable |
@@ -272,6 +277,6 @@ Catatan:
 ## Cara Memakai WBS Ini
 
 - Tambahkan kolom **"ID WBS"** di tabel Jadwal Pengerjaan. Setiap baris jadwal merujuk ke ID Tingkat 3, misalnya `3.2.2, 4.2.2`.
-- Pastikan seluruh isi tabel **Cakupan Proyek** muncul di WBS, dan tidak ada pekerjaan di WBS yang berada di luar cakupan. WBS 8 dan 9 dicantumkan sebagai fitur tambahan (Side Quest).
+- Pastikan seluruh isi tabel **Cakupan Proyek** muncul di WBS, dan tidak ada pekerjaan di WBS yang berada di luar cakupan. WBS 8 dan 9 dicantumkan sebagai fitur tambahan (Side Quest), begitu pula reminder H-1 (4.7.5). Chatbot dengan routing intent (3.2.6, 4.7, 4.8, 6.4.2) wajib karena memuat model AI utama.
 - **PJ** bertanggung jawab atas hasil paket kerja; **Pendukung** memberi masukan atau membantu sebagian pekerjaan.
 - WBS menjawab *apa saja yang dikerjakan*; jadwal menjawab *kapan dan oleh siapa*.
