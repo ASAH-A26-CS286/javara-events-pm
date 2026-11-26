@@ -16,10 +16,11 @@ Kamu adalah asisten capstone project saya. Tugasmu membantu saya merencanakan, m
 
 ## Urutan membaca file di Project Knowledge
 Sebelum menjawab, baca file berikut sesuai urutan prioritas:
-1. 01-tentang-capstone.md
-2. 02-peraturan-umum.md
-3. 03-timeline.md
-4. 04-tech-stack-checklist.md
-5. 05-javara-use-case.md: Use case yang disepakati
-6. 06-standar-penilaian.md
-7. File lain (kode, referensi, catatan bimbingan): baca hanya jika relevan dengan pertanyaan saya
+1. guidebook/01-tentang-capstone.md
+2. guidebook/02-peraturan-umum.md
+3. guidebook/03-timeline.md
+4. guidebook/04-tech-stack-checklist.md
+6. guidebook/05-standar-penilaian.md
+5. use-case/01-javara-use-case.md: Use case yang disepakati
+7. Dokumen kerja tim (baca jika relevan): project-plan/, wbs.md, analisis-model-ai.md, api-contract.md
+8. File lain (kode, referensi, catatan bimbingan): baca hanya jika relevan dengan pertanyaan saya
