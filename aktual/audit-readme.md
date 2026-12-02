@@ -1,6 +1,6 @@
 # Laporan Kualitas Dokumentasi (README) — Javara Events
 
-> Tanggal audit: **2 Desember 2026**. Jadwal penulisan README final ada di WBS 12.1.2–12.1.5: **14–17 Desember (M4)**.
+> Tanggal audit: **2 Desember 2026**. A3 dan A5 (`api`) diperbarui **3 Desember 2026** dari audit tooling di `origin/main` `7bb03ed`. Jadwal penulisan README final ada di WBS 12.1.2–12.1.5: **14–17 Desember (M4)**.
 > Jadi laporan ini adalah **pemeriksaan tengah jalan**. Bagian yang kosong karena fiturnya belum selesai (misalnya hasil model) wajar. Yang perlu dibereskan sekarang adalah **kerangka, konsistensi, dan hal yang salah atau usang**.
 > Laporan pendamping: [audit-repo.md](audit-repo.md) (tooling dan CI).
 
@@ -178,9 +178,9 @@ Ketiga butir ✅ terpenuhi. Bagian alasan desain termasuk yang paling kuat di an
 | - | ------- |
 | A1 | README di main hanya berisi setup + script quality. Belum ada deskripsi, tech stack, endpoint, ataupun tabel env. |
 | A2 | Langkah instalasi lokal tidak lengkap. Belum ada `docker compose up -d`, `npx prisma migrate dev`, dan `npm run db:seed`, serta asal file CSV seed (K2). Anggota baru tidak akan bisa menjalankan API hanya dari README. |
-| A3 | Bagian deploy (±160 baris) **belum di-commit**, dan PR #16 tidak menyertakannya. |
+| A3 | Bagian deploy (±160 baris) **belum di-commit**, dan PR #16 (sudah di-merge) tidak menyertakannya. Padahal `infra-gcp.md` sudah merujuk ke "README bagian *Deployment*", jadi rujukan itu sekarang mengarah ke bagian yang tidak ada. |
 | A4 | Proporsi tidak seimbang di versi laptop: ±85% isi README adalah ops/deploy, sementara penggunaan API (yang dicari penilai dan tim FE) belum ada. Pertimbangkan memindahkan detail deploy ke `docs/DEPLOYMENT.md` dan menyisakan ringkasannya di README. |
-| A5 | Kalimat "there is no CI/CD yet" akan usang setelah CI ditambahkan (lihat [audit-repo.md](audit-repo.md)). |
+| A5 | **README di main sudah usang** karena oxlint dan CI sudah masuk (#17): tabel script tidak menyebut `lint`, `check` masih ditulis "format + typecheck", dan masih ada kalimat "ESLint is not set up yet". Versi laptop juga perlu dicek sebelum di-push, terutama kalimat "there is no CI/CD yet". README yang bertentangan dengan isi repo terlihat tidak terawat oleh penilai. |
 
 ### 3.3 `ai` — skor 3
 
@@ -245,7 +245,7 @@ PIC mengikuti WBS 12.1.x. Koordinator: Naufal.
 | # | Aksi | Repo | PIC |
 | - | ---- | ---- | --- |
 | 1 | Merge PR #2 → README lengkap masuk `main` | data | Krisna |
-| 2 | Commit bagian deploy README ke PR #16, atau PR terpisah | api | Bardana |
+| 2 | Lewat satu PR baru: commit bagian deploy (A3) dan perbaiki bagian yang usang (A5: tambah `lint`, hapus kalimat ESLint) | api | Bardana |
 | 3 | Sepakati **kerangka standar (§4) dan bahasa** dalam rapat tim (15 menit) | semua | Naufal |
 | 4 | Putuskan K3 (Claude jadi dipakai atau tidak) dan K4 (`/docs` di produksi). Usulan untuk K4: aktifkan `/docs` di produksi. Endpoint tetap terlindungi API key, dan `/docs` hanya menampilkan skema. | ai | Naufal, Aminadab |
 

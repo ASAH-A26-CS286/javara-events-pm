@@ -121,7 +121,7 @@ Konvensi:
 | Bucket | Lokasi | Kegunaan |
 |---|---|---|
 | `javara-events-content` | `ASIA` (multi-region) | Gambar promosi PNG (`drafts/<event_id>/...`). Privat: public access prevention `enforced`, uniform access. Soft delete 7 hari. **Masih kosong**. SA `javara-events-api` punya `storage.objectAdmin` di bucket ini. |
-| `javara-events-content-dev` | `asia-southeast2` | Uji lokal developer (upload + signed URL). Privat (PAP `enforced`, uniform access), soft delete mati, label `service=api, env=dev`. Hanya SA `javara-events-api-dev` yang punya `objectAdmin`. Lifecycle: objek dihapus otomatis setelah 7 hari. Panduan developer: `javara-events-api/docs/local-gcs-dev.md`. |
+| `javara-events-content-dev` | `asia-southeast2` | Uji lokal developer (upload + signed URL). Privat (PAP `enforced`, uniform access), soft delete mati, label `service=api, env=dev`. Hanya SA `javara-events-api-dev` yang punya `objectAdmin`. Lifecycle: objek dihapus otomatis setelah 7 hari. |
 | `run-sources-asah-a26-cs286-asia-southeast2` | asia-southeast2 | Otomatis: source upload `gcloud run deploy --source` |
 | `asah-a26-cs286_cloudbuild` | US | Otomatis: Cloud Build |
 
