@@ -1,5 +1,7 @@
 # B. Cakupan Proyek dan Hasil Kerja
 
+> **Status: BASELINE, dibekukan 20 November 2026** (awal pengerjaan). Dokumen ini tidak diperbarui lagi. Kondisi aktual dilacak di WBS Notion.
+
 ## Alur penggunaan utama
 
 1. Admin (tim Javara) **login**, lalu membuat event dengan mengisi judul, tema, jadwal, lokasi, kolaborator, target peserta, dan status.

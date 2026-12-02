@@ -1,5 +1,7 @@
 # C. Jadwal Pengerjaan
 
+> **Status: BASELINE, dibekukan 20 November 2026** (awal pengerjaan). Dokumen ini tidak diperbarui lagi. Kondisi aktual dilacak di WBS Notion.
+
 **Keterangan:** M1 = 20–26 Nov · M2 = 27 Nov–3 Des · M3 = 4–10 Des · M4 = 11–20 Des. Empat kolom pertama mengikuti template; kolom **ID WBS** di ujung kanan merujuk ke paket kerja Tingkat 3 di WBS v3.2. Format penanggung jawab: **PJ (Pendukung)**. Pengujian fungsional dimulai bertahap sejak Minggu 2, setiap kali fitur selesai dikembangkan.
 
 ---

@@ -1,5 +1,7 @@
 # D. Sumber Daya Proyek
 
+> **Status: BASELINE, dibekukan 20 November 2026** (awal pengerjaan). Dokumen ini tidak diperbarui lagi. Kondisi aktual dilacak di WBS Notion.
+
 ## Tabel sumber daya
 
 Kolom **Ketersediaan / izin** diawali status: *Sudah tersedia* atau *Perlu disiapkan* (beserta tenggatnya).

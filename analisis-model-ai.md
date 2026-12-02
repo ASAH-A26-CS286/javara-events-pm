@@ -1,8 +1,10 @@
 # Analisis Jumlah Model AI untuk Memenuhi Semua Main Quest & Side Quest
 
-> Sumber: [04-tech-stack-checklist.md](04-tech-stack-checklist.md). ID quest di dokumen ini mengikuti ID di checklist tersebut.
+> **Status: BASELINE, dibekukan 20 November 2026** (awal pengerjaan). Dokumen ini tidak diperbarui lagi. Kondisi aktual dilacak di WBS Notion dan repo `ai`.
 >
-> **Catatan:** Daftar quest per model berbasis checklist. Bagian **Output akhir** tiap model sudah disesuaikan dengan use case Javara ([05-javara-use-case.md](05-javara-use-case.md)). Dokumen ini sudah disinkronkan dengan [wbs.md](wbs.md) v3.2; nomor WBS tiap model tercantum di judul bagiannya.
+> Sumber: [04-tech-stack-checklist.md](guidebook/04-tech-stack-checklist.md). ID quest di dokumen ini mengikuti ID di checklist tersebut.
+>
+> **Catatan:** Daftar quest per model berbasis checklist. Bagian **Output akhir** tiap model sudah disesuaikan dengan use case Javara ([01-javara-use-case.md](use-case/01-javara-use-case.md)). Dokumen ini sudah disinkronkan dengan [wbs.md](wbs.md) v3.2; nomor WBS tiap model tercantum di judul bagiannya.
 
 ---
 
@@ -109,7 +111,7 @@ Contohnya forecasting permintaan atau klasifikasi risiko stok habis. Jika bentuk
 
 ### 1. LLM Generator Konten Promosi Event — wajib (use case Javara) · WBS 7
 
-Model ini tidak berasal dari quest di checklist, tetapi dari MVP use case Javara ([05-javara-use-case.md](05-javara-use-case.md)): *"Generator caption dan gambar promosi berbasis Generative AI melalui API"*.
+Model ini tidak berasal dari quest di checklist, tetapi dari MVP use case Javara ([01-javara-use-case.md](use-case/01-javara-use-case.md)): *"Generator caption dan gambar promosi berbasis Generative AI melalui API"*.
 
 - **Indikator keberhasilan use case:**
   - Setelah event tersimpan, admin menekan tombol **"Generate Caption dan Gambar"** untuk menghasilkan materi promosi dari data event melalui API Generative AI

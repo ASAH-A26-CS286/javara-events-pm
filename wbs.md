@@ -1,5 +1,7 @@
 # Work Breakdown Structure (WBS)
 
+> **Status: BASELINE, dibekukan 20 November 2026** (awal pengerjaan). Dokumen ini tidak diperbarui lagi. WBS aktual dilacak di Notion.
+
 **Proyek:** Prototype Event Management & AI-Powered Promotional Content Javara
 **ID Tim:** A26-CS286
 **Periode pengerjaan:** 20 November – 20 Desember 2026

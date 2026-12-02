@@ -2,8 +2,8 @@
 
 - **ID Tim:** A26-CS286
 - **Referensi WBS:** 1.1.3 (PJ: Bardana · Pendukung: Naufal, Aminadab, Krisna · Sinkronisasi FE: Farrel, DS: Zaky)
-- **Versi:** v1.2-draft (26 November 2026)
-- **Status:** Menunggu review & kesepakatan tim (target final awal: 23 November 2026)
+- **Versi:** v1.2 (26 November 2026)
+- **Status:** **BASELINE, dibekukan 26 November 2026.** Dokumen ini tidak diperbarui lagi. Kontrak aktual ada di Swagger/OpenAPI repo `api` dan `ai`. Seluruh perubahan v1.1 dan v1.2, termasuk bagian bertanda *(usulan v1.1)*, sudah disepakati tim.
 - **Perubahan v1.1:** aturan umum BE ↔ AI (format error, anggaran waktu, `X-Request-Id`, mode mock, WIB) di §2.0; status per rasio di `/generate-image`; skema `session_id`, `registered_events`, dan nilai `route` di `/chat`; penanganan feedback yang gagal diklasifikasi; detail endpoint BE yang memanggil AI (§4.1); pemetaan error AI → BE (§5.2); kode `AI_SERVICE_UNAVAILABLE` menggantikan `AI_QUOTA_EXCEEDED`; pertanyaan konfirmasi baru (§6 poin 5). Bagian yang ditandai **(usulan v1.1)** belum final sampai disepakati.
 - **Perubahan v1.2 (konsistensi penamaan):** key `summary` di `GET /feedbacks` menjadi bahasa Inggris (`positive`, `negative`, `unclassified`); key `label` dihapus dari respons `/predict-sentiment`; item `events[]` di dashboard memakai `id`, `total_registrations`, dan `total_attendances`; kode error server disatukan menjadi `INTERNAL_SERVER_ERROR` untuk BE dan AI service; aturan format timestamp di diperjelas (milidetik opsional); seluruh nilai enum memakai bahasa Inggris: sentimen `positive` | `negative` (filter `unclassified`).
 

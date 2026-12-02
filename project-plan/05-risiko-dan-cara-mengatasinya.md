@@ -1,5 +1,7 @@
 # E. Risiko dan Cara Mengatasinya
 
+> **Status: BASELINE, dibekukan 20 November 2026** (awal pengerjaan). Dokumen ini tidak diperbarui lagi. Kondisi aktual dilacak di WBS Notion.
+
 ## Tabel risiko
 
 Empat kolom pertama mengikuti template; kolom **Pendukung** di ujung kanan adalah tambahan tim.

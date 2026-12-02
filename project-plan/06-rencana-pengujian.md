@@ -1,5 +1,7 @@
 # F. Rencana Pengujian
 
+> **Status: BASELINE, dibekukan 20 November 2026** (awal pengerjaan). Dokumen ini tidak diperbarui lagi. Kondisi aktual dilacak di WBS Notion.
+
 ## Tabel pengujian
 
 Empat kolom pertama mengikuti template (penanggung jawab = penguji); kolom **Pembuat / perbaikan** dan **ID WBS** di ujung kanan adalah tambahan tim. Pengujian dimulai bertahap sejak Minggu 2, setiap kali fitur selesai dikembangkan.

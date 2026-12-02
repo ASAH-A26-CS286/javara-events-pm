@@ -1,5 +1,7 @@
 # A. Ringkasan Eksekutif
 
+> **Status: BASELINE, dibekukan 20 November 2026** (awal pengerjaan). Dokumen ini tidak diperbarui lagi. Kondisi aktual dilacak di WBS Notion.
+
 ## Teks siap pakai
 
 > Batas template: maks. 2.000 karakter.
