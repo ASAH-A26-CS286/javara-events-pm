@@ -1,6 +1,6 @@
 # Laporan Kualitas Dokumentasi (README) — Javara Events
 
-> Tanggal audit: **2 Desember 2026**. A3 dan A5 (`api`) diperbarui **3 Desember 2026** dari audit tooling di `origin/main` `7bb03ed`. Semua bagian `ai` diperbarui **5 Desember 2026** dari `origin/main` `8c81580`. Jadwal penulisan README final ada di WBS 12.1.2–12.1.5: **14–17 Desember (M4)**.
+> Tanggal audit: **2 Desember 2026**. A3 dan A5 (`api`) diperbarui **3 Desember 2026** dari audit tooling di `origin/main` `7bb03ed`. Semua bagian `ai` diperbarui **5 Desember 2026** dari `origin/main` `8c81580`. Semua bagian `web` diperbarui **14 Desember 2026** dari `origin/main` `38779dc`. Jadwal penulisan README final ada di WBS 12.1.2–12.1.5: **14–17 Desember (M4)**.
 > Jadi laporan ini adalah **pemeriksaan tengah jalan**. Bagian yang kosong karena fiturnya belum selesai (misalnya hasil model) wajar. Yang perlu dibereskan sekarang adalah **kerangka, konsistensi, dan hal yang salah atau usang**.
 > Laporan pendamping: [audit-repo.md](audit-repo.md) (tooling dan CI).
 
@@ -10,7 +10,7 @@ README dinilai pada **`main`** (yang dilihat penilai) dan pada **versi terbaru d
 
 | Repo   | Versi di `main`                        | Versi terbaru                                                                 |
 | ------ | -------------------------------------- | ----------------------------------------------------------------------------- |
-| `web`  | 110 baris                              | sama dengan main                                                              |
+| `web`  | 129 baris (+ `API.md`, `ARCHITECTURE.md`, `ASET.md`, `QA-CHECKLIST.md`) | sama dengan main (tidak ada PR terbuka)                 |
 | `api`  | 25 baris                               | 185 baris, **hanya di laptop** (belum di-commit, tidak ikut di PR #16)         |
 | `ai`   | 256 baris (PR #14 dan #15 sudah masuk) | PR #13 menambah bagian Chat & SLM (±50 baris), tapi **konflik dengan main** di README |
 | `data` | **1 baris** (judul saja)               | 214 baris di PR #2 (approved, belum di-merge)                                 |
@@ -61,9 +61,9 @@ Skala skor: **1** (sangat kurang) sampai **5** (sangat baik).
 | :----: | ----------------------------- | ------------- | --------------------------- | --------------------------------------- |
 | 1      | Deskripsi                     | Development   | Deskripsi                   | Deskripsi + PIC + disclaimer synthetic  |
 | 2      | Teknologi                     | Code quality  | Quickstart                  | 1. Peran, sumber & asumsi data          |
-| 3      | Menjalankan (+ env, deploy)   | —             | Endpoints                   | 2. Struktur direktori                   |
-| 4      | Akun admin (dummy)            | —             | Caption generator           | 3. Wrangling & 5 metrik                 |
-| 5      | Halaman                       | —             | Image generator             | 4. Katalog dataset + **instalasi** (§4.2) |
+| 3      | Instalasi & menjalankan (+ env, deploy) | — | Endpoints                   | 2. Struktur direktori                   |
+| 4      | Akun admin (mode dummy)       | —             | Caption generator           | 3. Wrangling & 5 metrik                 |
+| 5      | Halaman & fitur               | —             | Image generator             | 4. Katalog dataset + **instalasi** (§4.2) |
 | 6      | Struktur kode                 | —             | RAG                         | 5. Pekerjaan lanjutan                   |
 | 7      | Endpoint API                  | —             | Mock classifiers            | 6. Tautan dokumen                       |
 | 8      | Alasan desain                 | —             | Intent & sentiment models   |                                         |
@@ -71,7 +71,7 @@ Skala skor: **1** (sangat kurang) sampai **5** (sangat baik).
 | 10     |                               |               | Project layout              |                                         |
 | 11     |                               |               | Sources (lisensi)           |                                         |
 
-Polanya: `web` dan `ai` menaruh instalasi di awal. `data` menaruhnya di bagian 4, setelah ±110 baris. Bagian yang setara pun diberi nama berbeda: "Menjalankan" / "Development" / "Quickstart" / "Instalasi".
+Polanya: `web` dan `ai` menaruh instalasi di awal. `data` menaruhnya di bagian 4, setelah ±110 baris. Bagian yang setara pun diberi nama berbeda: "Instalasi & Menjalankan" / "Development" / "Quickstart" / "Instalasi".
 
 ### 1.2 Elemen yang hanya ada di sebagian repo
 
@@ -82,11 +82,11 @@ Polanya: `web` dan `ai` menaruh instalasi di awal. `data` menaruhnya di bagian 4
 | Prasyarat (versi runtime)                     | ✅  | ❌  | ❌  | ✅   |
 | Instalasi & menjalankan lokal                 | ✅  | ⚠️ | ✅  | ✅   |
 | Tabel variabel env                            | ✅  | ❌ (main) | ⚠️ | —    |
-| Cara deploy                                   | ⚠️ | ✅ (laptop) | ❌ | —    |
+| Cara deploy                                   | ✅  | ✅ (laptop) | ❌ | —    |
 | **URL live** (web / service)                  | ❌  | ❌  | ❌  | —    |
 | Struktur folder                               | ✅  | ❌  | ✅  | ✅   |
 | Cara menjalankan test / quality check         | ⚠️ | ✅  | ✅  | ❌   |
-| Sumber data / aset + lisensi library          | ❌  | ❌  | ✅  | ⚠️   |
+| Sumber data / aset + lisensi library          | ⚠️ (`ASET.md`, tidak ditautkan) | ❌  | ✅  | ⚠️   |
 | Keterbatasan + pernyataan data synthetic      | ✅  | ❌  | ⚠️ (tersebar) | ✅ |
 | Tautan ke 3 repo lain / arsitektur sistem     | ❌  | ❌  | ⚠️ | ⚠️   |
 | PIC / kontributor                             | ❌  | ❌  | ❌  | ✅   |
@@ -95,7 +95,7 @@ Polanya: `web` dan `ai` menaruh instalasi di awal. `data` menaruhnya di bagian 4
 
 | # | Temuan |
 | - | ------ |
-| K1 | `web` menulis **"Kontrak BE v1.1-draft"**, padahal `api-contract.md` dan README `data` sudah memakai **v1.2-draft**. |
+| K1 | Judul bagian endpoint di README `web` masih **"Kontrak BE v1.1-draft"**. Kodenya sudah diselaraskan ke v1.2 (PR #19), dan `API.md` di repo yang sama pun sudah menulis "kontrak BE v1.2 (8 Des 2026)". Jadi tinggal satu judul ini yang usang. |
 | K2 | Alur data antar-repo belum didokumentasikan di sisi penerima. README `data` menulis knowledge base ada di `data/knowledge-base/`, sedangkan README `ai` membaca dari `data/kb/` dan hanya menyebut "pulled from `javara-events-data`" tanpa perintah. README `api` tidak menyebut bahwa CSV seed (`prisma/seed-data/`, di-gitignore) harus disalin dari `javara-events-data/data/clean/`. |
 | K3 | WBS (Konfigurasi Layanan GenAI) menetapkan **Claude sebagai cadangan caption**. README `ai` menulis rantai Gemini → template. Kode hanya punya `anthropic_api_key` yang tidak dipakai. Perubahan dari Project Plan wajib dijelaskan (kriteria Penyelesaian Proyek 10%). |
 | K4 | WBS 12.1.5 butir 7 meminta **tautan `/docs` online**, tapi `app/main.py` mematikan `/docs` **dan** `/openapi.json` saat `ENVIRONMENT=production`. Per 5 Des, service live memakai `ENVIRONMENT=staging`, jadi `/docs` di URL Cloud Run **bisa dibuka (HTTP 200)**. Namun README masih menulis "in production both are turned off", dan tautannya akan hilang jika env diubah ke `production`. |
@@ -160,15 +160,17 @@ Ketiga butir ✅ terpenuhi. Bagian alasan desain termasuk yang paling kuat di an
 
 ### 3.1 `web` — skor 4
 
-**Kekuatan:** ringkas, terstruktur, tabel env dan tabel halaman jelas, mengarah ke `ARCHITECTURE.md` dan `API.md`, dan alasan desain bisa dipertanggungjawabkan (relevan untuk SQ-FS-12).
+**Kekuatan:** ringkas, terstruktur, tabel env dan tabel halaman jelas, mengarah ke `ARCHITECTURE.md`, `API.md`, dan `QA-CHECKLIST.md`, dan alasan desain bisa dipertanggungjawabkan (relevan untuk SQ-FS-12).
+Sejak 2 Des: semua script (`typecheck`, `lint`, `format`, `format:check`) sudah tercantum, dan bagian **Deploy** sudah menjelaskan bahwa build CI membaca env dari Secrets repo, bukan `.env`.
 
 | # | Masalah |
 | - | ------- |
-| W1 | Tidak ada **URL live**, padahal `https://asah-a26-cs286.web.app` sudah aktif (HTTP 200). |
-| W2 | Label kontrak usang (K1). Prasyarat "Node.js 20" terlalu longgar untuk Vite 8 (≥ 20.19). |
-| W3 | Bagian **Akun Admin** mencantumkan password (`javara2026`). Memang hanya untuk mode dummy, tapi guidebook D.3 melarang password di README dan penilai bisa membacanya secara harfiah. Beri label tegas: "akun demo mode dummy, tidak berlaku di API". Akun admin produksi diberikan lewat form pengumpulan, bukan README. |
+| W1 | Tidak ada **URL live**, padahal `https://asah-a26-cs286.web.app` sudah aktif (HTTP 200) dan sekarang sudah tersambung ke API. Tautan ke 3 repo lain juga belum ada. |
+| W2 | Judul "Kontrak BE v1.1-draft" usang (K1). Prasyarat "Node.js 20" terlalu longgar untuk Vite 8 (≥ 20.19). |
+| W3 | Bagian **Akun Admin (Mode Dummy)** mencantumkan password (`javara2026`). Judulnya sudah menyebut mode dummy, tapi guidebook D.3 melarang password di README. Sekarang ini **lebih mendesak**: repo sudah public, dan situs live sudah mode API, sehingga penilai yang mencoba akun ini di situs live akan gagal login. Tulis tegas "hanya berlaku saat `VITE_USE_DUMMY=true`, tidak berlaku di situs live", dan berikan akun admin live lewat form pengumpulan, bukan README. |
 | W4 | "Dokumen Alasan Desain (WBS 2.1.3)" dan "Figma tim" disebut tanpa tautan. |
-| W5 | Script `format`, `format:check`, dan `typecheck` (ditambahkan belakangan) belum tercantum. Belum ada bagian sumber aset dan lisensi library. |
+| W5 | **`ASET.md` ada, tapi belum siap dibaca publik.** README belum menautkannya. Kesembilan aset pihak ketiga (8 logo mitra + foto hero) masih berstatus *Belum dicatat* / *Belum dikonfirmasi*, padahal logonya tampil di situs live sebagai "mitra kolaborasi". Berkas ini juga merujuk `SPRINT-2.md`, yang tidak ada di repo (hanya ada di `docs/` lokal yang belum di-track). Lisensi library juga belum dicantumkan (Project Plan 04). |
+| W6 | **Bagian keterbatasan sudah usang.** Butir terakhir masih menulis uji end-to-end dengan API "dijadwalkan pada M3–M4", padahal situs live sudah mode API. Perbarui dengan status uji yang sebenarnya. Belum ada juga bagian **Pengujian**: `QA-CHECKLIST.md` hanya disebut sambil lalu di *Struktur Kode*. |
 
 ### 3.2 `api` — skor 1,5 (main)
 
@@ -259,7 +261,7 @@ PIC mengikuti WBS 12.1.x. Koordinator: Naufal.
 | 6 | Tulis bagian **Masalah & Solusi** (MQ-AI-01). Bahannya sudah ada di `use-case/` dan WBS 12.1.5 butir 1. | ai |
 | 7 | Lengkapi instalasi lokal (database, migrate, seed + asal CSV) dan tabel endpoint + tautan Swagger setelah PR #15 masuk | api |
 | 8 | Dokumentasikan alur data antar-repo (K2): KB `data → ai`, CSV seed `data → api` | ai, api, data |
-| 9 | Perbaiki W1–W4 (URL live, versi kontrak, label akun demo, tautan Figma) | web |
+| 9 | Perbaiki W1–W4 (URL live, versi kontrak, label akun demo, tautan Figma). **Per 14 Des belum dikerjakan.** Karena repo dan situs sudah public, kerjakan juga W5 (status izin di `ASET.md`). Logo yang izinnya tidak bisa dikonfirmasi sebelum demo sebaiknya diturunkan. | web |
 | 10 | Selesaikan konflik README PR #13 (I4). Setelah PR #18 masuk, isi tabel model intent dari laporannya (I6). Tambahkan URL Cloud Run + tautan `/docs` (I5, K4). | ai |
 
 ### P2 — 14–17 Desember (sesuai jadwal WBS)
