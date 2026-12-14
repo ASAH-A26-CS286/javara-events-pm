@@ -1,6 +1,6 @@
 # Laporan Kualitas Dokumentasi (README) — Javara Events
 
-> Tanggal audit: **2 Desember 2026**. A3 dan A5 (`api`) diperbarui **3 Desember 2026** dari audit tooling di `origin/main` `7bb03ed`. Semua bagian `ai` diperbarui **5 Desember 2026** dari `origin/main` `8c81580`. Semua bagian `web` diperbarui **14 Desember 2026** dari `origin/main` `38779dc`. Jadwal penulisan README final ada di WBS 12.1.2–12.1.5: **14–17 Desember (M4)**.
+> Tanggal audit: **2 Desember 2026**. Semua bagian `api` diperbarui **14 Desember 2026** dari `origin/main` `0990f3e` dan PR #27 (`1d8b05a`). Semua bagian `ai` diperbarui **5 Desember 2026** dari `origin/main` `8c81580`. Semua bagian `web` diperbarui **14 Desember 2026** dari `origin/main` `38779dc`. Jadwal penulisan README final ada di WBS 12.1.2–12.1.5: **14–17 Desember (M4)**.
 > Jadi laporan ini adalah **pemeriksaan tengah jalan**. Bagian yang kosong karena fiturnya belum selesai (misalnya hasil model) wajar. Yang perlu dibereskan sekarang adalah **kerangka, konsistensi, dan hal yang salah atau usang**.
 > Laporan pendamping: [audit-repo.md](audit-repo.md) (tooling dan CI).
 
@@ -11,7 +11,7 @@ README dinilai pada **`main`** (yang dilihat penilai) dan pada **versi terbaru d
 | Repo   | Versi di `main`                        | Versi terbaru                                                                 |
 | ------ | -------------------------------------- | ----------------------------------------------------------------------------- |
 | `web`  | 129 baris (+ `API.md`, `ARCHITECTURE.md`, `ASET.md`, `QA-CHECKLIST.md`) | sama dengan main (tidak ada PR terbuka)                 |
-| `api`  | 25 baris                               | 185 baris, **hanya di laptop** (belum di-commit, tidak ikut di PR #16)         |
+| `api`  | 25 baris (tidak berubah sejak 27 Nov)  | 251 baris + `docs/architecture.md` + `docs/deployment.md` di **PR #27** (CI hijau, siap merge, belum di-review) |
 | `ai`   | 256 baris (PR #14 dan #15 sudah masuk) | PR #13 menambah bagian Chat & SLM (±50 baris), tapi **konflik dengan main** di README |
 | `data` | **1 baris** (judul saja)               | 214 baris di PR #2 (approved, belum di-merge)                                 |
 
@@ -31,21 +31,21 @@ Skala skor: **1** (sangat kurang) sampai **5** (sangat baik).
 | Repo   | Kelengkapan | Akurasi & kemutakhiran | Keterbacaan | **Skor main** | **Skor versi terbaru** |
 | ------ | :---------: | :--------------------: | :---------: | :-----------: | :--------------------: |
 | `web`  | 4           | 3                      | 5           | **4**         | 4                      |
-| `api`  | 1           | 4                      | 4           | **1,5**       | 3 (jika versi laptop di-push) |
+| `api`  | 1 (main) / 5 (PR) | 2 (main) / 4 (PR) | 4      | **1,5**       | **4,5** (PR #27)       |
 | `ai`   | 3           | 3                      | 4           | **3,5**       | 3,5 (+ PR #13)         |
 | `data` | 0 (main) / 4 (PR) | 4                | 3           | **0,5**       | 4                      |
 
 **Kesimpulan**
 
 - **Konsistensi antar-repo: belum ada.** Keempat README memakai urutan bagian, nama bagian, dan **bahasa** yang berbeda.
-  `web` dan `data` berbahasa Indonesia, sedangkan `api` dan `ai` berbahasa Inggris. Belum ada satu pun elemen pembuka yang sama di keempatnya.
+  `web` dan `data` berbahasa Indonesia, sedangkan `ai` berbahasa Inggris. `api` di main masih berbahasa Inggris, tapi README di PR #27 sudah berbahasa Indonesia dan **menjadi README pertama yang memakai kerangka standar §4** secara utuh, termasuk blok pembuka. Ini bisa dijadikan contoh untuk repo lain.
 - **Kualitas isi bervariasi tajam:**
   - `web` rapi dan enak dibaca.
   - `data` (PR) sangat lengkap, tapi padat dan berat dibaca.
   - `ai` sangat detail secara teknis, tapi belum menjelaskan **masalah yang diselesaikan** (wajib MQ-AI-01).
-  - `api` di main praktis belum punya README.
+  - `api` di main praktis belum punya README, tapi versi di PR #27 kini **paling lengkap dan paling rapi** di antara keempat repo.
 - **Risiko terbesar saat ini bukan isi yang kurang, tapi isi yang tidak sampai ke `main`.**
-  README terbaik untuk `data` dan `api` belum ada di `main`. Untuk `ai`, #14 dan #15 sudah masuk, tapi PR #13 sekarang konflik di README dan hasil model intent (PR #18) baru ada di laporan terpisah, belum di README.
+  README terbaik untuk `data` (PR #2) dan `api` (PR #27) belum ada di `main`. Untuk `ai`, #14 dan #15 sudah masuk, tapi PR #13 sekarang konflik di README dan hasil model intent (PR #18) baru ada di laporan terpisah, belum di README.
 - **Hal penting yang hilang di semua repo:**
   - tautan ke aplikasi atau service yang sudah live
   - tautan ke 3 repo lainnya
@@ -57,7 +57,7 @@ Skala skor: **1** (sangat kurang) sampai **5** (sangat baik).
 
 ### 1.1 Urutan bagian saat ini
 
-| Urutan | `web`                         | `api` (main)  | `ai` (main)                 | `data` (PR #2)                          |
+| Urutan | `web`                         | `api` (main; PR #27 = §4) | `ai` (main)                 | `data` (PR #2)                          |
 | :----: | ----------------------------- | ------------- | --------------------------- | --------------------------------------- |
 | 1      | Deskripsi                     | Development   | Deskripsi                   | Deskripsi + PIC + disclaimer synthetic  |
 | 2      | Teknologi                     | Code quality  | Quickstart                  | 1. Peran, sumber & asumsi data          |
@@ -75,28 +75,29 @@ Polanya: `web` dan `ai` menaruh instalasi di awal. `data` menaruhnya di bagian 4
 
 ### 1.2 Elemen yang hanya ada di sebagian repo
 
-| Elemen                                        | web | api | ai  | data |
+| Elemen                                        | web | api (main / PR #27) | ai  | data |
 | --------------------------------------------- | :-: | :-: | :-: | :--: |
-| Deskripsi singkat + konteks capstone          | ✅  | ❌  | ✅  | ✅   |
-| Tech stack                                    | ✅  | ❌  | ⚠️ (di tabel lisensi) | ⚠️ |
-| Prasyarat (versi runtime)                     | ✅  | ❌  | ❌  | ✅   |
-| Instalasi & menjalankan lokal                 | ✅  | ⚠️ | ✅  | ✅   |
-| Tabel variabel env                            | ✅  | ❌ (main) | ⚠️ | —    |
-| Cara deploy                                   | ✅  | ✅ (laptop) | ❌ | —    |
-| **URL live** (web / service)                  | ❌  | ❌  | ❌  | —    |
-| Struktur folder                               | ✅  | ❌  | ✅  | ✅   |
-| Cara menjalankan test / quality check         | ⚠️ | ✅  | ✅  | ❌   |
-| Sumber data / aset + lisensi library          | ⚠️ (`ASET.md`, tidak ditautkan) | ❌  | ✅  | ⚠️   |
-| Keterbatasan + pernyataan data synthetic      | ✅  | ❌  | ⚠️ (tersebar) | ✅ |
-| Tautan ke 3 repo lain / arsitektur sistem     | ❌  | ❌  | ⚠️ | ⚠️   |
-| PIC / kontributor                             | ❌  | ❌  | ❌  | ✅   |
+| Deskripsi singkat + konteks capstone          | ✅  | ❌ / ✅ | ✅  | ✅   |
+| Tech stack                                    | ✅  | ❌ / ✅ | ⚠️ (di tabel lisensi) | ⚠️ |
+| Prasyarat (versi runtime)                     | ✅  | ❌ / ✅ | ❌  | ✅   |
+| Instalasi & menjalankan lokal                 | ✅  | ⚠️ / ✅ | ✅  | ✅   |
+| Tabel variabel env                            | ✅  | ❌ / ✅ | ⚠️ | —    |
+| Cara deploy                                   | ✅  | ❌ / ✅ (`docs/deployment.md`) | ❌ | —    |
+| **URL live** (web / service)                  | ❌  | ❌ / ⚠️ (tautan `/docs` 404, lihat A6) | ❌  | —    |
+| Struktur folder                               | ✅  | ❌ / ✅ | ✅  | ✅   |
+| Cara menjalankan test / quality check         | ⚠️ | ⚠️ / ✅ | ✅  | ❌   |
+| Sumber data / aset + lisensi library          | ⚠️ (`ASET.md`, tidak ditautkan) | ❌ / ✅ | ✅  | ⚠️   |
+| Keterbatasan + pernyataan data synthetic      | ✅  | ❌ / ✅ | ⚠️ (tersebar) | ✅ |
+| Tautan ke 3 repo lain / arsitektur sistem     | ❌  | ❌ / ✅ | ⚠️ | ⚠️   |
+| PIC / kontributor                             | ❌  | ❌ / ✅ | ❌  | ✅   |
 
 ### 1.3 Ketidaksesuaian antar-dokumen
 
 | # | Temuan |
 | - | ------ |
 | K1 | Judul bagian endpoint di README `web` masih **"Kontrak BE v1.1-draft"**. Kodenya sudah diselaraskan ke v1.2 (PR #19), dan `API.md` di repo yang sama pun sudah menulis "kontrak BE v1.2 (8 Des 2026)". Jadi tinggal satu judul ini yang usang. |
-| K2 | Alur data antar-repo belum didokumentasikan di sisi penerima. README `data` menulis knowledge base ada di `data/knowledge-base/`, sedangkan README `ai` membaca dari `data/kb/` dan hanya menyebut "pulled from `javara-events-data`" tanpa perintah. README `api` tidak menyebut bahwa CSV seed (`prisma/seed-data/`, di-gitignore) harus disalin dari `javara-events-data/data/clean/`. |
+| K2 | Alur data antar-repo belum didokumentasikan di sisi penerima. README `data` menulis knowledge base ada di `data/knowledge-base/`, sedangkan README `ai` membaca dari `data/kb/` dan hanya menyebut "pulled from `javara-events-data`" tanpa perintah. Sisi `api` **sudah beres di PR #27**: README menjelaskan bahwa CSV seed disalin dari `javara-events-data/data/clean/` lewat `npm run db:seed:sync`, dan seed langsung gagal dengan daftar berkas yang hilang. |
+| K5 | **Nama bot Telegram berbeda di 3 tempat.** README `api` PR #27 menulis `@javara_events_a26_bot`, dan hanya bot ini yang benar-benar ada di Telegram (dicek 14 Des). `.env.example` dan contoh OpenAPI `api` masih memakai `javara_events_bot`, sedangkan `web` memakai `JavaraEventBot`. Keduanya tidak ada. |
 | K3 | WBS (Konfigurasi Layanan GenAI) menetapkan **Claude sebagai cadangan caption**. README `ai` menulis rantai Gemini → template. Kode hanya punya `anthropic_api_key` yang tidak dipakai. Perubahan dari Project Plan wajib dijelaskan (kriteria Penyelesaian Proyek 10%). |
 | K4 | WBS 12.1.5 butir 7 meminta **tautan `/docs` online**, tapi `app/main.py` mematikan `/docs` **dan** `/openapi.json` saat `ENVIRONMENT=production`. Per 5 Des, service live memakai `ENVIRONMENT=staging`, jadi `/docs` di URL Cloud Run **bisa dibuka (HTTP 200)**. Namun README masih menulis "in production both are turned off", dan tautannya akan hilang jika env diubah ke `production`. |
 
@@ -106,11 +107,11 @@ Polanya: `web` dan `ai` menaruh instalasi di awal. `data` menaruhnya di bagian 4
 
 ### 2.1 Guidebook D.2–D.3 (semua repo)
 
-| Ketentuan                         | web | api (main) | ai  | data (main / PR) |
+| Ketentuan                         | web | api (main / PR #27) | ai  | data (main / PR) |
 | --------------------------------- | :-: | :--------: | :-: | :--------------: |
-| Cara instalasi & penyiapan        | ✅  | ⚠️ tanpa langkah database (`docker compose up`, `prisma migrate dev`) | ✅ | ❌ / ✅ |
-| Petunjuk penggunaan               | ✅  | ❌         | ✅  | ❌ / ✅ |
-| Informasi penting lain            | ✅  | ❌         | ✅  | ❌ / ✅ |
+| Cara instalasi & penyiapan        | ✅  | ⚠️ / ✅ | ✅ | ❌ / ✅ |
+| Petunjuk penggunaan               | ✅  | ❌ / ✅    | ✅  | ❌ / ✅ |
+| Informasi penting lain            | ✅  | ❌ / ✅    | ✅  | ❌ / ✅ |
 | Tanpa credential / password       | ⚠️ (lihat W3) | ✅ | ✅ | ✅ |
 
 ### 2.2 `web` — WBS 12.1.2 (instalasi, penggunaan, alasan desain)
@@ -119,13 +120,13 @@ Ketiga butir ✅ terpenuhi. Bagian alasan desain termasuk yang paling kuat di an
 
 ### 2.3 `api` — WBS 12.1.3
 
-| Butir                          | main | Versi laptop |
-| ------------------------------ | :--: | :----------: |
-| Instalasi                      | ⚠️   | ⚠️ (+ deploy & seed produksi ✅) |
-| Penggunaan (daftar endpoint)   | ❌   | ❌           |
-| Tautan Swagger                 | ❌   | ❌ (PR #15 menambah `/api/v1/docs`, README belum) |
-| Alur Telegram (reminder, feedback, chatbot) | ❌ | ❌ (fitur belum ada) |
-| Storage (Cloud Storage, signed URL) | ❌ | ❌ (fitur belum ada) |
+| Butir                          | main | PR #27 |
+| ------------------------------ | :--: | :----: |
+| Instalasi                      | ⚠️   | ✅ (Docker Postgres, migrate, `db:seed:sync`, seed, akun admin) |
+| Penggunaan (daftar endpoint)   | ❌   | ✅ (tabel per grup + akses + format respons + rumus dashboard) |
+| Tautan Swagger                 | ❌   | ⚠️ (lokal dan produksi dicantumkan, tapi `/docs` produksi masih 404, lihat A6) |
+| Alur Telegram (reminder, feedback, chatbot) | ❌ | ✅ (penautan, H-1, H+1 + jendela 48 jam, chatbot + eskalasi) |
+| Storage (Cloud Storage, signed URL) | ❌ | ✅ (validasi PNG, path objek, signed URL 15 menit, kuota & retry) |
 
 ### 2.4 `data` — WBS 12.1.4
 
@@ -172,17 +173,24 @@ Sejak 2 Des: semua script (`typecheck`, `lint`, `format`, `format:check`) sudah 
 | W5 | **`ASET.md` ada, tapi belum siap dibaca publik.** README belum menautkannya. Kesembilan aset pihak ketiga (8 logo mitra + foto hero) masih berstatus *Belum dicatat* / *Belum dikonfirmasi*, padahal logonya tampil di situs live sebagai "mitra kolaborasi". Berkas ini juga merujuk `SPRINT-2.md`, yang tidak ada di repo (hanya ada di `docs/` lokal yang belum di-track). Lisensi library juga belum dicantumkan (Project Plan 04). |
 | W6 | **Bagian keterbatasan sudah usang.** Butir terakhir masih menulis uji end-to-end dengan API "dijadwalkan pada M3–M4", padahal situs live sudah mode API. Perbarui dengan status uji yang sebenarnya. Belum ada juga bagian **Pengujian**: `QA-CHECKLIST.md` hanya disebut sambil lalu di *Struktur Kode*. |
 
-### 3.2 `api` — skor 1,5 (main)
+### 3.2 `api` — skor 1,5 (main) / 4,5 (PR #27)
 
-**Kekuatan:** yang sudah ditulis akurat. Versi laptop memiliki bagian **deploy Cloud Run yang sangat baik**: alasan migrasi dipisah sebagai job, prinsip least-privilege service account, rotasi secret, dan rollback. Kualitasnya setara dokumentasi tim profesional.
+**Kekuatan (PR #27):** satu-satunya README yang sudah mengikuti kerangka standar §4 secara utuh dan berbahasa Indonesia. Isinya:
+- blok pembuka dengan tautan 4 repo, URL live, Swagger, dan PIC
+- instalasi 6 langkah yang benar-benar bisa diikuti, termasuk alur seed antar-repo (K2)
+- tabel env dengan kolom wajib/opsional, dan tabel endpoint per grup lengkap dengan jenis akses
+- alur Telegram dan GCS yang ditulis sebagai cerita, bukan daftar fungsi
+- tabel lisensi, dan bagian keterbatasan yang jujur (data synthetic, rate limiter in-memory, CD masih manual)
+
+Detail deploy dipindah ke `docs/deployment.md`, sehingga masalah proporsi versi laptop (A4 lama) ikut selesai. Klaim "90/90 unit test lulus (36 suite)" sudah saya verifikasi di branch PR.
 
 | # | Masalah |
 | - | ------- |
-| A1 | README di main hanya berisi setup + script quality. Belum ada deskripsi, tech stack, endpoint, ataupun tabel env. |
-| A2 | Langkah instalasi lokal tidak lengkap. Belum ada `docker compose up -d`, `npx prisma migrate dev`, dan `npm run db:seed`, serta asal file CSV seed (K2). Anggota baru tidak akan bisa menjalankan API hanya dari README. |
-| A3 | Bagian deploy (±160 baris) **belum di-commit**, dan PR #16 (sudah di-merge) tidak menyertakannya. Padahal `infra-gcp.md` sudah merujuk ke "README bagian *Deployment*", jadi rujukan itu sekarang mengarah ke bagian yang tidak ada. |
-| A4 | Proporsi tidak seimbang di versi laptop: ±85% isi README adalah ops/deploy, sementara penggunaan API (yang dicari penilai dan tim FE) belum ada. Pertimbangkan memindahkan detail deploy ke `docs/DEPLOYMENT.md` dan menyisakan ringkasannya di README. |
-| A5 | **README di main sudah usang** karena oxlint dan CI sudah masuk (#17): tabel script tidak menyebut `lint`, `check` masih ditulis "format + typecheck", dan masih ada kalimat "ESLint is not set up yet". Versi laptop juga perlu dicek sebelum di-push, terutama kalimat "there is no CI/CD yet". README yang bertentangan dengan isi repo terlihat tidak terawat oleh penilai. |
+| A1 | **README di main masih versi 27 Nov (25 baris, bahasa Inggris) dan sudah usang**: tidak menyebut `lint`, `check` ditulis "format + typecheck", dan masih ada kalimat "ESLint is not set up yet". Semuanya selesai jika **PR #27 di-merge**. PR ini sudah CI hijau dan bisa di-merge tanpa konflik, tinggal di-review. |
+| A6 | **Tautan Swagger produksi di README mengarah ke 404.** API yang live masih image 2 Des, sebelum `/api/v1/docs` ada (lihat A3 di [audit-repo.md](audit-repo.md)). Penilai yang mengeklik tautan ini akan menemukan halaman mati. Selesai dengan sendirinya setelah API di-deploy ulang. |
+| A7 | Nama bot tidak konsisten (K5). README sudah benar (`javara_events_a26_bot`), tapi `.env.example` di PR yang sama masih `javara_events_bot`. Samakan sebelum merge. |
+| A8 | Bukti pengujian masih lokal. README menulis dengan jujur bahwa CI belum menjalankan test, tapi kalimat itu perlu diperbarui jika `npm test` sudah ditambahkan ke CI (A1 di audit-repo). Badge CI bisa ditambahkan setelahnya. |
+| A9 | Setelah PR #27 masuk, perbarui `infra-gcp.md` (baris *"Perintah lengkap ada di `javara-events-api/README.md` bagian Deployment"*) agar merujuk ke `docs/deployment.md`. |
 
 ### 3.3 `ai` — skor 3,5
 
@@ -249,7 +257,7 @@ PIC mengikuti WBS 12.1.x. Koordinator: Naufal.
 | # | Aksi | Repo | PIC |
 | - | ---- | ---- | --- |
 | 1 | Merge PR #2 → README lengkap masuk `main` | data | Krisna |
-| 2 | Lewat satu PR baru: commit bagian deploy (A3) dan perbaiki bagian yang usang (A5: tambah `lint`, hapus kalimat ESLint) | api | Bardana |
+| 2 | Lewat satu PR baru: commit bagian deploy (A3) dan perbaiki bagian yang usang (A5: tambah `lint`, hapus kalimat ESLint). **✅ Sudah dikerjakan di PR #27, tinggal review + merge.** | api | Bardana |
 | 3 | Sepakati **kerangka standar (§4) dan bahasa** dalam rapat tim (15 menit) | semua | Naufal |
 | 4 | Putuskan K3 (Claude jadi dipakai atau tidak) dan K4 (`/docs` di produksi). Usulan untuk K4: aktifkan `/docs` di produksi. Endpoint tetap terlindungi API key, dan `/docs` hanya menampilkan skema. Sampai diputuskan, **jangan ubah env live ke `production`**, karena `/docs` yang sekarang terbuka akan hilang. | ai | Naufal, Aminadab |
 
@@ -259,8 +267,8 @@ PIC mengikuti WBS 12.1.x. Koordinator: Naufal.
 | - | ---- | ---- |
 | 5 | Tambahkan blok pembuka (tautan 4 repo + URL live + PIC) di keempat README | semua |
 | 6 | Tulis bagian **Masalah & Solusi** (MQ-AI-01). Bahannya sudah ada di `use-case/` dan WBS 12.1.5 butir 1. | ai |
-| 7 | Lengkapi instalasi lokal (database, migrate, seed + asal CSV) dan tabel endpoint + tautan Swagger setelah PR #15 masuk | api |
-| 8 | Dokumentasikan alur data antar-repo (K2): KB `data → ai`, CSV seed `data → api` | ai, api, data |
+| 7 | Lengkapi instalasi lokal (database, migrate, seed + asal CSV) dan tabel endpoint + tautan Swagger setelah PR #15 masuk. **✅ Di PR #27.** Tautan Swagger baru hidup setelah API di-deploy ulang. | api |
+| 8 | Dokumentasikan alur data antar-repo (K2): KB `data → ai`, CSV seed `data → api`. Bagian `api` ✅ di PR #27. | ai, api, data |
 | 9 | Perbaiki W1–W4 (URL live, versi kontrak, label akun demo, tautan Figma). **Per 14 Des belum dikerjakan.** Karena repo dan situs sudah public, kerjakan juga W5 (status izin di `ASET.md`). Logo yang izinnya tidak bisa dikonfirmasi sebelum demo sebaiknya diturunkan. | web |
 | 10 | Selesaikan konflik README PR #13 (I4). Setelah PR #18 masuk, isi tabel model intent dari laporannya (I6). Tambahkan URL Cloud Run + tautan `/docs` (I5, K4). | ai |
 
@@ -268,7 +276,7 @@ PIC mengikuti WBS 12.1.x. Koordinator: Naufal.
 
 - `ai`: isi tabel model sentimen (butir 4), SLM vs Gemini + 10 pertanyaan di luar konteks (butir 6), evaluasi draft promosi (butir 8), dan bagian keterbatasan (butir 9).
 - `data`: isi bagian analisis, dataset sentimen, dan KB. Pecah kalimat panjang (D2).
-- `api`: alur Telegram & storage setelah fiturnya jadi.
+- `api`: alur Telegram & storage ✅ di PR #27. Tersisa: samakan nama bot (K5), lalu perbarui bagian pengujian setelah test masuk CI.
 - Semua: bagian **Pengujian** berisi ringkasan hasil (jumlah test, badge CI) sebagai bukti pengujian.
 
 ### Tidak perlu
