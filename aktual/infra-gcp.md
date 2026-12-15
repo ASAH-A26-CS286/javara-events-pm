@@ -2,7 +2,7 @@
 
 Peta resource Google Cloud yang dipakai capstone Javara. File ini diimpor ke `CLAUDE.md` setiap repo kode, jadi tulis **fakta infrastruktur yang menetap saja**, ringkas. Resource sementara (job sekali jalan, image lama, versi secret nonaktif) tidak dicatat di sini.
 
-> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **15 Des 2026** untuk bagian `javara-events-api`, service Cloud Run `javara-events-ai`, Cloud Scheduler, Secret Manager, dan Artifact Registry. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
+> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **16 Des 2026** untuk service Cloud Run `javara-events-ai` dan `javara-events-slm`, dan pada **15 Des 2026** untuk bagian `javara-events-api`, Cloud Scheduler, Secret Manager, dan Artifact Registry. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
 >
 > **Jangan pernah menulis nilai secret di sini** (API key, password, token, isi `DATABASE_URL`). Cukup nama secret-nya.
 
@@ -26,15 +26,15 @@ Website (Firebase Hosting) ──REST /api/v1──▶ javara-events-api (Cloud 
                                                │  ├─▶ Cloud Storage: javara-events-content
                                                │  └─X-API-Key─▶ javara-events-ai (Cloud Run)
                                                                   ├─▶ Gemini API (AI Studio key)
-                                                                  └─ID token─▶ javara-events-slm (Cloud Run, privat)
+                                                                  └┄ID token┄▶ javara-events-slm (Cloud Run, privat; nonaktif sejak 16 Des)
 ```
 
 | Komponen | Repo | Platform | Status | URL |
 |---|---|---|---|---|
 | Front-end | `javara-events-web` | Firebase Hosting | ✅ Live | https://asah-a26-cs286.web.app |
 | Back-end | `javara-events-api` | Cloud Run service `javara-events-api` + job `javara-events-api-migrate` dan `javara-events-api-seed` | ✅ Live, publik (image `0990f3e`) | https://javara-events-api-ks6ykc5vqa-et.a.run.app |
-| AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`, image `9df17aa`, model intent & sentimen termuat) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
-| SLM (Ollama) | `javara-events-ai` (subfolder) | Cloud Run `javara-events-slm` | ✅ Live, privat | https://javara-events-slm-ks6ykc5vqa-et.a.run.app |
+| AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`, image `802c05c`, model intent & sentimen dan index RAG termuat, SLM nonaktif) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
+| SLM (Ollama) | `javara-events-ai` (subfolder) | Cloud Run `javara-events-slm` | ⏸️ Ada, privat, tapi tidak dipanggil (terlalu lambat di CPU, lihat di bawah) | https://javara-events-slm-ks6ykc5vqa-et.a.run.app |
 | Database | `javara-events-api` | Neon PostgreSQL | ✅ Skema termigrasi lewat job migrate | — |
 | Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | 🟡 API aktif, **0 job** (dicek 15 Des) | — |
 | Bot Telegram | `javara-events-api` | Telegram Bot API → webhook `/api/v1/telegram/webhook` | ❌ Belum dikonfigurasi: env `TELEGRAM_*` kosong, webhook membalas 503 (dicek 15 Des) | `@javara_events_a26_bot` |
@@ -56,7 +56,6 @@ Setiap service juga punya URL alias berformat `https://<service>-625892590530.as
   | `LOG_LEVEL` | plain: `INFO` |
   | `GEMINI_API_KEY` | secret `gemini-api-key:latest` |
   | `INTERNAL_API_KEY` | secret `internal-api-key:latest` |
-  | `SLM_URL` | plain: URL `javara-events-slm` |
   | `SLM_USE_ID_TOKEN` | plain: `true` (memanggil SLM pakai ID token SA) |
   | `SLM_MODEL` | plain: `gemma4:e2b` |
 
@@ -64,9 +63,10 @@ Setiap service juga punya URL alias berformat `https://<service>-625892590530.as
 
 ### `javara-events-slm`
 - Image: `.../cloud-run-source-deploy/javara-events-slm:gemma4-e2b-<sha>` (model Ollama ikut di dalam image, ±7,2 GB)
-- Resource: 4 vCPU, 8 GiB, concurrency 4, timeout 120 dtk, startup CPU boost, tanpa GPU, max instance 1
+- Resource: 4 vCPU, 16 GiB (dinaikkan dari 8 GiB per 16 Des; `slm/deploy.sh` masih `8Gi`), concurrency 4, timeout 120 dtk, startup CPU boost, tanpa GPU, max instance 1
 - Service account runtime: default compute SA `625892590530-compute@developer.gserviceaccount.com`
 - Akses: invoker **hanya** `serviceAccount:javara-events-ai@...`. Tidak bisa dipanggil dari luar, termasuk dari laptop. Untuk uji lokal, pakai Ollama lokal.
+- ⏸️ Per 16 Des **tidak dipakai**: env `SLM_URL` dihapus dari `javara-events-ai`, jadi `info_javara` langsung dijawab Gemini (±1–3,5 dtk lewat BE). Alasannya: di 8 GiB instance mati karena melebihi batas memori; setelah dinaikkan ke 16 GiB (revision `00002-686`), model termuat tapi satu jawaban RAG butuh ±75 dtk (prompt 1.358 token ±35 token/dtk, jawaban ±8,7 token/dtk), jauh di atas batas SLM 17 dtk. Untuk mengaktifkan lagi, set `SLM_URL` ke URL service ini.
 
 ### `javara-events-api`
 Perintah deploy lengkap ada di `javara-events-api/docs/deployment.md` (masuk lewat PR #27, **belum di-merge** per 15 Des). Bagian ini hanya mencatat **keadaan** resource dan catatan yang tidak ada di dokumen itu. Jangan salin ulang perintah deploy ke sini.
