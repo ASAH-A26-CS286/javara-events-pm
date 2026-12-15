@@ -2,7 +2,7 @@
 
 Peta resource Google Cloud yang dipakai capstone Javara. File ini diimpor ke `CLAUDE.md` setiap repo kode, jadi tulis **fakta infrastruktur yang menetap saja**, ringkas. Resource sementara (job sekali jalan, image lama, versi secret nonaktif) tidak dicatat di sini.
 
-> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
+> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **15 Des 2026** untuk bagian `javara-events-api`, Cloud Scheduler, Secret Manager, dan Artifact Registry. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
 >
 > **Jangan pernah menulis nilai secret di sini** (API key, password, token, isi `DATABASE_URL`). Cukup nama secret-nya.
 
@@ -32,11 +32,12 @@ Website (Firebase Hosting) ──REST /api/v1──▶ javara-events-api (Cloud 
 | Komponen | Repo | Platform | Status | URL |
 |---|---|---|---|---|
 | Front-end | `javara-events-web` | Firebase Hosting | ✅ Live | https://asah-a26-cs286.web.app |
-| Back-end | `javara-events-api` | Cloud Run service `javara-events-api` + job `javara-events-api-migrate` | ✅ Live, publik | https://javara-events-api-ks6ykc5vqa-et.a.run.app |
+| Back-end | `javara-events-api` | Cloud Run service `javara-events-api` + job `javara-events-api-migrate` dan `javara-events-api-seed` | ✅ Live, publik (image `0990f3e`) | https://javara-events-api-ks6ykc5vqa-et.a.run.app |
 | AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
 | SLM (Ollama) | `javara-events-ai` (subfolder) | Cloud Run `javara-events-slm` | ✅ Live, privat | https://javara-events-slm-ks6ykc5vqa-et.a.run.app |
 | Database | `javara-events-api` | Neon PostgreSQL | ✅ Skema termigrasi lewat job migrate | — |
-| Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | 🟡 API aktif, job belum dibuat | — |
+| Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | 🟡 API aktif, **0 job** (dicek 15 Des) | — |
+| Bot Telegram | `javara-events-api` | Telegram Bot API → webhook `/api/v1/telegram/webhook` | ❌ Belum dikonfigurasi: env `TELEGRAM_*` kosong, webhook membalas 503 (dicek 15 Des) | `@javara_events_a26_bot` |
 
 Setiap service juga punya URL alias berformat `https://<service>-625892590530.asia-southeast2.run.app`. Dokumen dan konfigurasi tim memakai URL `-ks6ykc5vqa-et` di atas.
 
@@ -68,7 +69,7 @@ Setiap service juga punya URL alias berformat `https://<service>-625892590530.as
 - Akses: invoker **hanya** `serviceAccount:javara-events-ai@...`. Tidak bisa dipanggil dari luar, termasuk dari laptop. Untuk uji lokal, pakai Ollama lokal.
 
 ### `javara-events-api`
-Perintah lengkap ada di `javara-events-api/README.md` bagian *Deployment*.
+Perintah deploy lengkap ada di `javara-events-api/docs/deployment.md` (masuk lewat PR #27, **belum di-merge** per 15 Des). Bagian ini hanya mencatat **keadaan** resource dan catatan yang tidak ada di dokumen itu. Jangan salin ulang perintah deploy ke sini.
 
 - **Artefak per deploy**: dua image dari satu `Dockerfile`, keduanya di-tag commit SHA (`_TAG=$(git rev-parse --short HEAD)`) agar bisa rollback ke image yang dikenal.
 
@@ -76,11 +77,13 @@ Perintah lengkap ada di `javara-events-api/README.md` bagian *Deployment*.
   |---|---|---|---|
   | `javara-events-api` | `runtime` (default) | Cloud Run **service** `javara-events-api`, port 8080 | API `/api/v1/...` |
   | `javara-events-api-migrate` | `migrate` | Cloud Run **job** `javara-events-api-migrate` | `prisma migrate deploy` lalu selesai |
+  | `javara-events-api-seed` | **tidak ada di `Dockerfile`** | Cloud Run **job** `javara-events-api-seed` | `npm run db:seed` (lihat butir *Seed data*) |
 
   Migrasi sengaja dipisah dari start container: beberapa instance yang start bersamaan tidak boleh berebut mengubah skema.
 - **Resource**: 1 vCPU, 512 MiB, concurrency 80, timeout 300 dtk, startup CPU boost, `--max-instances=2` (batasi biaya dan koneksi DB; tiap instance membuka pool hingga 10).
 - **Service account runtime** (service dan job): `javara-events-api@asah-a26-cs286.iam.gserviceaccount.com`. Selalu pakai `--service-account`; tanpa itu Cloud Run memakai default compute SA yang punya `roles/editor`.
-- **Akses**: ingress `all`, invoker `allUsers` (publik). Endpoint admin hanya terlindungi JWT jika image yang live memuat PR #21 (`fix/protect-admin-routes`). Cek tag image aktif dengan `gcloud run services describe` sebelum menganggap API aman.
+- **Revisi live**: `javara-events-api-00002-ttf`, image `0990f3e` (= `main`, deploy 14 Des). Image `35f6826` (2 Des) disimpan untuk rollback.
+- **Akses**: ingress `all`, invoker `allUsers` (publik). Endpoint admin terlindungi JWT (image live memuat PR #21; tanpa token membalas 401, dicek 14 Des). Swagger `/api/v1/docs` aktif di produksi (HTTP 200, dicek 15 Des).
 - **Env var**:
 
   | Nama | Sumber | Terpasang di Cloud Run |
@@ -91,16 +94,19 @@ Perintah lengkap ada di `javara-events-api/README.md` bagian *Deployment*.
   | `DATABASE_URL` | secret `database-url:latest` (service **dan** job) | ✅ |
   | `AI_INTERNAL_API_KEY` | secret `internal-api-key:latest` | ✅ |
   | `JWT_SECRET` | secret `jwt-secret:latest` | ✅ |
-  | `GCS_BUCKET` | plain: `javara-events-content` (lokal: `javara-events-content-dev`) | ❌ |
-  | `INTERNAL_JOB_KEY` | secret `internal-job-key:latest` (autentikasi endpoint job yang dipanggil Cloud Scheduler) | ❌ |
-  | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | secret, belum dibuat | ❌ |
-  | `TELEGRAM_BOT_USERNAME`, `TELEGRAM_ADMIN_GROUP_CHAT_ID` | plain | ❌ |
+  | `GCS_BUCKET` | plain: `javara-events-content` (lokal: `javara-events-content-dev`) | ✅ |
+  | `INTERNAL_JOB_KEY` | secret `internal-job-key:latest` (autentikasi endpoint job yang dipanggil Cloud Scheduler) | ✅ |
+  | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | secret, belum dibuat | ❌ (webhook 503) |
+  | `TELEGRAM_BOT_USERNAME` | plain: `javara_events_a26_bot` | ❌ |
+  | `TELEGRAM_ADMIN_GROUP_CHAT_ID` | plain, opsional (eskalasi ke grup admin) | ❌ |
   | `WEB_BASE_URL` | plain, default kode `https://asah-a26-cs286.web.app` | — (pakai default) |
 
   `--set-env-vars`/`--set-secrets` mengganti seluruh daftar, jadi selalu kirim semuanya.
-- **Urutan deploy**: (1) `gcloud builds submit --config cloudbuild.yaml --substitutions=_TAG=<sha>` dari checkout yang bersih → (2) `gcloud run jobs deploy` + `jobs execute --wait` untuk migrasi → (3) `gcloud run deploy` service → (4) `curl <url>/api/v1/health`. Revisi lama masih melayani traffic selama migrasi, jadi migrasi harus kompatibel dengan kode lama (hapus kolom di rilis berikutnya, bukan sekaligus).
-- **Rollback**: `gcloud run services update-traffic javara-events-api --to-revisions=<REVISION>=100`, atau deploy ulang image dengan tag SHA sebelumnya. Migrasi yang sudah jalan **tidak** ikut mundur.
-- **Seed data**: data sintetis dijalankan dari laptop (`npm run db:seed`, CSV di `prisma/seed-data/` tidak masuk image). Bukan bagian dari deploy.
+- **Deploy dan rollback**: ikuti `docs/deployment.md`. Dua catatan yang belum ada di sana:
+  - Revisi lama masih melayani traffic selama migrasi, jadi migrasi harus kompatibel dengan kode lama (hapus kolom di rilis berikutnya, bukan sekaligus).
+  - Rollback revisi **tidak** memundurkan migrasi yang sudah jalan.
+- **Sebelum memakai perintah deploy di `docs/deployment.md` (PR #27)**: `--set-secrets` di sana memanggil `telegram-bot-token` dan `telegram-webhook-secret` yang belum ada, jadi deploy akan gagal. Buat secret-nya dan beri `secretAccessor` ke SA `javara-events-api` dulu, atau hapus dua entri itu sampai Telegram siap. Perintah itu juga tidak memuat `--max-instances=2` dan setelan resource. Aman untuk service yang sudah ada (nilai lama ikut terbawa), tapi tidak cukup untuk membuat service dari nol.
+- **Seed data**: Cloud Run job `javara-events-api-seed` (image `javara-events-api-seed:0990f3e`, perintah `npm run db:seed`, SA `javara-events-api`, secret `database-url`, `jwt-secret`, `internal-api-key`; terakhir dijalankan 14 Des). Image ini membawa CSV seed, tapi **resep build-nya tidak ada** di `Dockerfile`/`cloudbuild.yaml`, jadi belum bisa dibuat ulang dari repo. Alternatif: jalankan `npm run db:seed:sync` lalu `npm run db:seed` dari laptop. Bukan bagian dari deploy rutin.
 
 ## Secret Manager
 
@@ -115,7 +121,7 @@ Perintah lengkap ada di `javara-events-api/README.md` bagian *Deployment*.
 - `database-url` berisi connection string Neon **direct** (host tanpa `-pooler`, tetap `sslmode=require`). `prisma migrate deploy` tidak andal lewat pooler, dan job migrate memakai URL yang sama dengan service.
 - Mengganti nilai `jwt-secret` membuat semua token admin yang sudah terbit tidak berlaku.
 
-**Belum dibuat**: `telegram-bot-token`, `telegram-webhook-secret`.
+**Belum dibuat**: `telegram-bot-token`, `telegram-webhook-secret`, dan `admin-seed-password` (yang terakhir disebut di `docs/deployment.md` PR #27, tapi tidak ada di Secret Manager).
 
 Konvensi:
 - Nama secret **kebab-case** dengan label `service=<ai|api|shared>`.
@@ -129,7 +135,7 @@ Konvensi:
 | Bucket | Lokasi | Kegunaan |
 |---|---|---|
 | `javara-events-content` | `ASIA` (multi-region) | Gambar promosi PNG (`drafts/<event_id>/...`). Privat: public access prevention `enforced`, uniform access. Soft delete 7 hari. SA `javara-events-api` punya `storage.objectAdmin` di bucket ini. |
-| `javara-events-content-dev` | `asia-southeast2` | Uji lokal developer (upload + signed URL), panduan di `javara-events-api/docs/local-gcs-dev.md`. Privat (PAP `enforced`, uniform access), soft delete mati, label `service=api, env=dev`. Hanya SA `javara-events-api-dev` yang punya `objectAdmin`. Lifecycle: objek dihapus otomatis setelah 7 hari. |
+| `javara-events-content-dev` | `asia-southeast2` | Uji lokal developer (upload + signed URL) lewat impersonation SA `javara-events-api-dev`. Panduan langkahnya **belum ada** di repo api (`docs/local-gcs-dev.md` yang dulu dirujuk tidak pernah dibuat). Privat (PAP `enforced`, uniform access), soft delete mati, label `service=api, env=dev`. Hanya SA `javara-events-api-dev` yang punya `objectAdmin`. Lifecycle: objek dihapus otomatis setelah 7 hari. |
 
 Bucket lain (`run-sources-asah-a26-cs286-asia-southeast2`, `asah-a26-cs286_cloudbuild`, `625892590530-global-cloudbuild-logs`) dibuat otomatis oleh Cloud Run source deploy dan Cloud Build. Jangan dipakai untuk data aplikasi.
 
@@ -139,7 +145,7 @@ Akses gambar dari front-end memakai **signed URL berumur pendek (±15 menit)**, 
 
 | Repo | Format | Lokasi | Isi |
 |---|---|---|---|
-| `cloud-run-source-deploy` | Docker | asia-southeast2 | `javara-events-ai`, `javara-events-slm`, `javara-events-api`, `javara-events-api-migrate` |
+| `cloud-run-source-deploy` | Docker | asia-southeast2 | `javara-events-ai`, `javara-events-slm`, `javara-events-api` (`0990f3e`, `35f6826`), `javara-events-api-migrate` (`0990f3e`, `35f6826`), `javara-events-api-seed` (`0990f3e`) |
 
 - `javara-events-api/cloudbuild.yaml` mendorong ke repo ini (`_REPOSITORY: cloud-run-source-deploy`). Default `_TAG` masih `latest`, jadi selalu kirim `_TAG=<commit sha>` saat build.
 - Free tier Artifact Registry hanya 0,5 GB, sedangkan image SLM saja ±7,2 GB. Kelebihannya kena biaya kecil per bulan, jadi hapus image lama yang tidak dipakai. Simpan minimal satu tag SHA sebelumnya untuk rollback.
@@ -197,6 +203,7 @@ gcloud artifacts repositories list --project=$P
 gcloud iam service-accounts list --project=$P
 gcloud services list --enabled --project=$P
 gcloud run services describe javara-events-api --project=$P --region=$R  # env, secret, SA, image tag
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://javara-events-api-ks6ykc5vqa-et.a.run.app/api/v1/telegram/webhook  # 503 = Telegram belum dikonfigurasi
 gcloud secrets get-iam-policy database-url --project=$P                  # siapa yang boleh membaca
 gcloud artifacts docker images list $IMAGE --include-tags                 # image + tag SHA
 ```
