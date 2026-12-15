@@ -2,7 +2,7 @@
 
 Peta resource Google Cloud yang dipakai capstone Javara. File ini diimpor ke `CLAUDE.md` setiap repo kode, jadi tulis **fakta infrastruktur yang menetap saja**, ringkas. Resource sementara (job sekali jalan, image lama, versi secret nonaktif) tidak dicatat di sini.
 
-> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **15 Des 2026** untuk bagian `javara-events-api`, Cloud Scheduler, Secret Manager, dan Artifact Registry. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
+> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **15 Des 2026** untuk bagian `javara-events-api`, service Cloud Run `javara-events-ai`, Cloud Scheduler, Secret Manager, dan Artifact Registry. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
 >
 > **Jangan pernah menulis nilai secret di sini** (API key, password, token, isi `DATABASE_URL`). Cukup nama secret-nya.
 
@@ -33,7 +33,7 @@ Website (Firebase Hosting) ──REST /api/v1──▶ javara-events-api (Cloud 
 |---|---|---|---|---|
 | Front-end | `javara-events-web` | Firebase Hosting | ✅ Live | https://asah-a26-cs286.web.app |
 | Back-end | `javara-events-api` | Cloud Run service `javara-events-api` + job `javara-events-api-migrate` dan `javara-events-api-seed` | ✅ Live, publik (image `0990f3e`) | https://javara-events-api-ks6ykc5vqa-et.a.run.app |
-| AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
+| AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`, image `9df17aa`, model intent & sentimen termuat) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
 | SLM (Ollama) | `javara-events-ai` (subfolder) | Cloud Run `javara-events-slm` | ✅ Live, privat | https://javara-events-slm-ks6ykc5vqa-et.a.run.app |
 | Database | `javara-events-api` | Neon PostgreSQL | ✅ Skema termigrasi lewat job migrate | — |
 | Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | 🟡 API aktif, **0 job** (dicek 15 Des) | — |
