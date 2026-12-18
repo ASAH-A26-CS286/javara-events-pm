@@ -2,7 +2,7 @@
 
 Peta resource Google Cloud yang dipakai capstone Javara. File ini diimpor ke `CLAUDE.md` setiap repo kode, jadi tulis **fakta infrastruktur yang menetap saja**, ringkas. Resource sementara (job sekali jalan, image lama, versi secret nonaktif) tidak dicatat di sini.
 
-> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **18 Des 2026** untuk service Cloud Run `javara-events-ai`, pada **16 Des 2026** untuk `javara-events-slm`, dan pada **15 Des 2026** untuk bagian `javara-events-api`, Cloud Scheduler, Secret Manager, dan Artifact Registry. Label sentimen feedback di DB production dicek lewat `GET /api/v1/feedbacks` pada **17 Des 2026**. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
+> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **18 Des 2026** untuk service Cloud Run `javara-events-ai`, `javara-events-api`, Cloud Scheduler, dan secret Telegram, pada **16 Des 2026** untuk `javara-events-slm`, dan pada **15 Des 2026** untuk sisa Secret Manager dan Artifact Registry. Label sentimen feedback di DB production dicek lewat `GET /api/v1/feedbacks` pada **17 Des 2026**. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
 >
 > **Jangan pernah menulis nilai secret di sini** (API key, password, token, isi `DATABASE_URL`). Cukup nama secret-nya.
 
@@ -32,12 +32,12 @@ Website (Firebase Hosting) ──REST /api/v1──▶ javara-events-api (Cloud 
 | Komponen | Repo | Platform | Status | URL |
 |---|---|---|---|---|
 | Front-end | `javara-events-web` | Firebase Hosting | ✅ Live | https://asah-a26-cs286.web.app |
-| Back-end | `javara-events-api` | Cloud Run service `javara-events-api` + job `javara-events-api-migrate` dan `javara-events-api-seed` | ✅ Live, publik (image `0990f3e`) | https://javara-events-api-ks6ykc5vqa-et.a.run.app |
+| Back-end | `javara-events-api` | Cloud Run service `javara-events-api` + job `javara-events-api-migrate` dan `javara-events-api-seed` | ✅ Live, publik (revisi `00005-h7w`, image `c739c5d`, 17 Des) | https://javara-events-api-ks6ykc5vqa-et.a.run.app |
 | AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`, revisi `00010-p7s`, image `1e45dbb` dengan teks poster Pillow, model intent & sentimen dan index RAG termuat, SLM nonaktif) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
 | SLM (Ollama) | `javara-events-ai` (subfolder) | Cloud Run `javara-events-slm` | ⏸️ Ada, privat, tapi tidak dipanggil (terlalu lambat di CPU, lihat di bawah) | https://javara-events-slm-ks6ykc5vqa-et.a.run.app |
 | Database | `javara-events-api` | Neon PostgreSQL | ✅ Skema termigrasi lewat job migrate | — |
-| Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | 🟡 API aktif, **0 job** (dicek 15 Des) | — |
-| Bot Telegram | `javara-events-api` | Telegram Bot API → webhook `/api/v1/telegram/webhook` | ❌ Belum dikonfigurasi: env `TELEGRAM_*` kosong, webhook membalas 503 (dicek 15 Des) | `@javara_events_a26_bot` |
+| Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | ✅ 2 job dibuat 18 Des: `javara-reminder-h1` dan `javara-feedback-h1`, `0 9 * * *` Asia/Jakarta, region `asia-southeast2`. Jalan pertama 19 Des 09.00 WIB | — |
+| Bot Telegram | `javara-events-api` | Telegram Bot API → webhook `/api/v1/telegram/webhook` | ✅ Aktif sejak 17 Des: env `TELEGRAM_*` terpasang, webhook menolak request tanpa secret dengan 401 (dicek 18 Des). Registrasi webhook di sisi Telegram tidak bisa dicek tanpa token | `@javara_events_a26_bot` |
 
 Setiap service juga punya URL alias berformat `https://<service>-625892590530.asia-southeast2.run.app`. Dokumen dan konfigurasi tim memakai URL `-ks6ykc5vqa-et` di atas.
 
@@ -86,7 +86,7 @@ Perintah deploy lengkap ada di `javara-events-api/docs/deployment.md` (masuk lew
   Migrasi sengaja dipisah dari start container: beberapa instance yang start bersamaan tidak boleh berebut mengubah skema.
 - **Resource**: 1 vCPU, 512 MiB, concurrency 80, timeout 300 dtk, startup CPU boost, `--max-instances=2` (batasi biaya dan koneksi DB; tiap instance membuka pool hingga 10).
 - **Service account runtime** (service dan job): `javara-events-api@asah-a26-cs286.iam.gserviceaccount.com`. Selalu pakai `--service-account`; tanpa itu Cloud Run memakai default compute SA yang punya `roles/editor`.
-- **Revisi live**: `javara-events-api-00002-ttf`, image `0990f3e` (= `main`, deploy 14 Des). Image `35f6826` (2 Des) disimpan untuk rollback.
+- **Revisi live**: `javara-events-api-00005-h7w`, image `c739c5d` (PR #33, siap 17 Des). `main` sudah 3 commit lebih maju (`fb4f19f`, PR #34: filter tema dashboard dicocokkan persis), dicek 18 Des. Image `35f6826` (2 Des) disimpan untuk rollback.
 - **Akses**: ingress `all`, invoker `allUsers` (publik). Endpoint admin terlindungi JWT (image live memuat PR #21; tanpa token membalas 401, dicek 14 Des). Swagger `/api/v1/docs` aktif di produksi (HTTP 200, dicek 15 Des).
 - **Env var**:
 
@@ -100,8 +100,8 @@ Perintah deploy lengkap ada di `javara-events-api/docs/deployment.md` (masuk lew
   | `JWT_SECRET` | secret `jwt-secret:latest` | ✅ |
   | `GCS_BUCKET` | plain: `javara-events-content` (lokal: `javara-events-content-dev`) | ✅ |
   | `INTERNAL_JOB_KEY` | secret `internal-job-key:latest` (autentikasi endpoint job yang dipanggil Cloud Scheduler) | ✅ |
-  | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | secret, belum dibuat | ❌ (webhook 503) |
-  | `TELEGRAM_BOT_USERNAME` | plain: `javara_events_a26_bot` | ❌ |
+  | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | secret `telegram-bot-token:latest`, `telegram-webhook-secret:latest` | ✅ (sejak 17 Des) |
+  | `TELEGRAM_BOT_USERNAME` | plain: `javara_events_a26_bot` | ✅ |
   | `TELEGRAM_ADMIN_GROUP_CHAT_ID` | plain, opsional (eskalasi ke grup admin) | ❌ |
   | `WEB_BASE_URL` | plain, default kode `https://asah-a26-cs286.web.app` | — (pakai default) |
 
@@ -109,7 +109,7 @@ Perintah deploy lengkap ada di `javara-events-api/docs/deployment.md` (masuk lew
 - **Deploy dan rollback**: ikuti `docs/deployment.md`. Dua catatan yang belum ada di sana:
   - Revisi lama masih melayani traffic selama migrasi, jadi migrasi harus kompatibel dengan kode lama (hapus kolom di rilis berikutnya, bukan sekaligus).
   - Rollback revisi **tidak** memundurkan migrasi yang sudah jalan.
-- **Sebelum memakai perintah deploy di `docs/deployment.md` (PR #27)**: `--set-secrets` di sana memanggil `telegram-bot-token` dan `telegram-webhook-secret` yang belum ada, jadi deploy akan gagal. Buat secret-nya dan beri `secretAccessor` ke SA `javara-events-api` dulu, atau hapus dua entri itu sampai Telegram siap. Perintah itu juga tidak memuat `--max-instances=2` dan setelan resource. Aman untuk service yang sudah ada (nilai lama ikut terbawa), tapi tidak cukup untuk membuat service dari nol.
+- **Sebelum memakai perintah deploy di `docs/deployment.md` (PR #27)**: secret `telegram-bot-token` dan `telegram-webhook-secret` sudah ada sejak 17 Des, jadi `--set-secrets` di sana sudah bisa dipakai. Perintah itu tidak memuat `--max-instances=2` dan setelan resource. Aman untuk service yang sudah ada (nilai lama ikut terbawa), tapi tidak cukup untuk membuat service dari nol.
 - **Seed data**: Cloud Run job `javara-events-api-seed` (image `javara-events-api-seed:0990f3e`, perintah `npm run db:seed`, SA `javara-events-api`, secret `database-url`, `jwt-secret`, `internal-api-key`; terakhir dijalankan 14 Des). Image ini membawa CSV seed, tapi **resep build-nya tidak ada** di `Dockerfile`/`cloudbuild.yaml`, jadi belum bisa dibuat ulang dari repo. Alternatif: jalankan `npm run db:seed:sync` lalu `npm run db:seed` dari laptop. Bukan bagian dari deploy rutin.
 - **Label sentimen feedback**: seluruh 5.318 feedback di DB production diklasifikasi `tfidf-logreg-sentiment-v1` lewat backfill ulang dari laptop pada 17 Des (`npm run db:backfill:sentiment -- --force`, env `DATABASE_URL`, `AI_SERVICE_URL`, `AI_INTERNAL_API_KEY` dari secret di atas). Hasilnya 50,9% positif. Sebelum itu semua label berasal dari mock classifier (`confidence` tepat 0.85/0.55, 100% positif), karena backfill pertama dijalankan sebelum model asli di-deploy. Tanpa `--force`, backfill hanya mengisi baris yang `sentiment`-nya kosong. Jadi jalankan ulang dengan `--force` setiap kali model sentimen diganti, lalu cek `modelUsed` di ringkasan output.
 
@@ -121,12 +121,14 @@ Perintah deploy lengkap ada di `javara-events-api/docs/deployment.md` (masuk lew
 | `internal-api-key` | `shared` | `javara-events-ai` (verifikasi), `javara-events-api` (kirim) | `INTERNAL_API_KEY` / `AI_INTERNAL_API_KEY` | SA `javara-events-ai`, SA `javara-events-api` |
 | `database-url` | `api` | `javara-events-api` (service + job migrate) | `DATABASE_URL` | SA `javara-events-api` |
 | `jwt-secret` | `api` | `javara-events-api` | `JWT_SECRET` | SA `javara-events-api` |
-| `internal-job-key` | `api` | `javara-events-api` (verifikasi), Cloud Scheduler (kirim) | `INTERNAL_JOB_KEY` | SA `javara-events-api` |
+| `internal-job-key` | `api` | `javara-events-api` (verifikasi), Cloud Scheduler (kirim, nilainya disalin ke header job saat dibuat; rotasi secret = perbarui header kedua job) | `INTERNAL_JOB_KEY` | SA `javara-events-api` |
+| `telegram-bot-token` | `api` | `javara-events-api` | `TELEGRAM_BOT_TOKEN` | SA `javara-events-api` |
+| `telegram-webhook-secret` | `api` | `javara-events-api` | `TELEGRAM_WEBHOOK_SECRET` | SA `javara-events-api` |
 
 - `database-url` berisi connection string Neon **direct** (host tanpa `-pooler`, tetap `sslmode=require`). `prisma migrate deploy` tidak andal lewat pooler, dan job migrate memakai URL yang sama dengan service.
 - Mengganti nilai `jwt-secret` membuat semua token admin yang sudah terbit tidak berlaku.
 
-**Belum dibuat**: `telegram-bot-token`, `telegram-webhook-secret`, dan `admin-seed-password` (yang terakhir disebut di `docs/deployment.md` PR #27, tapi tidak ada di Secret Manager).
+**Belum dibuat**: `admin-seed-password` (disebut di `docs/deployment.md` PR #27, tapi tidak ada di Secret Manager).
 
 Konvensi:
 - Nama secret **kebab-case** dengan label `service=<ai|api|shared>`.
@@ -209,7 +211,7 @@ gcloud iam service-accounts list --project=$P
 gcloud services list --enabled --project=$P
 gcloud run services describe javara-events-api --project=$P --region=$R  # env, secret, SA, image tag
 gcloud run services describe javara-events-ai --project=$P --region=$R --format='yaml(status.traffic)'  # revisi mana yang menerima traffic
-curl -s -o /dev/null -w '%{http_code}\n' -X POST https://javara-events-api-ks6ykc5vqa-et.a.run.app/api/v1/telegram/webhook  # 503 = Telegram belum dikonfigurasi
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://javara-events-api-ks6ykc5vqa-et.a.run.app/api/v1/telegram/webhook  # 401 = Telegram aktif (secret terpasang), 503 = belum dikonfigurasi
 gcloud secrets get-iam-policy database-url --project=$P                  # siapa yang boleh membaca
 gcloud artifacts docker images list $IMAGE --include-tags                 # image + tag SHA
 ```

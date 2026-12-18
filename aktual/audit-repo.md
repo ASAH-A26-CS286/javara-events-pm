@@ -1,6 +1,6 @@
 # Laporan Kualitas Repository — Javara Events
 
-> Terakhir diperbarui: **16 Desember 2026** (H-4 sebelum tenggat 20 Desember 2026). Tanggal audit tiap repo ada di tabel *Metode*.
+> Terakhir diperbarui: **18 Desember 2026** (status Telegram, W6, dan A3 dicek ulang di live). Audit penuh: 16 Desember 2026 (H-4 sebelum tenggat 20 Desember 2026). Tanggal audit tiap repo ada di tabel *Metode*.
 > Cakupan: 4 repository di org `ASAH-A26-CS286` — `web`, `api`, `ai`, `data`.
 > File ini hanya memuat kondisi terkini. Temuan yang sudah selesai dihapus, dan riwayatnya bisa dilihat di git log.
 > Laporan pendamping: [audit-readme.md](audit-readme.md) (kualitas README). README tidak dibahas di file ini.
@@ -31,7 +31,7 @@
 | Typecheck                      | ✅ `strict` (lolos)      | ✅ `strict` (lolos)            | ❌ tidak ada mypy/pyright   | ❌ (opsional)              |
 | Pre-commit hook                | ✅ husky + lint-staged + typecheck | ✅ husky + lint-staged (oxlint + prettier) + typecheck | ✅ pre-commit: ruff + detect-secrets | ✅ pre-commit: ruff + hook kebersihan file |
 | CI quality gate di PR          | ✅ format + lint + typecheck + build (hijau) | ⚠️ format + lint + typecheck + build (hijau), test belum ikut (ada di PR #30) | ✅ lint + format + pytest (hijau) | ✅ lint + format + pytest + validasi kontrak + cek reproducibility (hijau) |
-| Deploy (CD)                    | ✅ Firebase (main + preview PR), env dari Secrets | ⚠️ live = `0990f3e` (14 Des), **tertinggal 3 PR** dari main; manual; Telegram belum dikonfigurasi | ✅ live = `802c05c` lewat `deploy.sh`, tertelusur ke commit (main hanya lebih maju di docs/eval) | — |
+| Deploy (CD)                    | ✅ Firebase (main + preview PR), env dari Secrets | ⚠️ live = `c739c5d` (17 Des), tertinggal 1 PR (#34) dari main; manual; Telegram aktif, 2 job Cloud Scheduler dibuat 18 Des | ✅ live = `802c05c` lewat `deploy.sh`, tertelusur ke commit (main hanya lebih maju di docs/eval) | — |
 | Test otomatis                  | ❌                       | ⚠️ **124 test lolos**, belum dijalankan CI | ✅ **295 lolos, 1 skip (±9 detik)** | ✅ **30 test lolos** + validasi kontrak + re-run generator di CI |
 | Secret hygiene                 | ✅                       | ✅                             | ✅ terbaik (detect-secrets, `SecretStr`) | ✅            |
 | Validasi env saat startup      | ⚠️ env kosong tetap jatuh ke dummy | ⚠️ hanya `JWT_SECRET` yang fail-fast | ✅ pydantic-settings wajib   | —                         |
@@ -41,9 +41,9 @@
 **Kesimpulan singkat**
 
 - **Kemajuan besar sejak 15 Des: tumpukan PR sudah bersih.** `ai` #18–#27 dan `data` #5–#7 sudah masuk `main`, dan **semua run CI di `main` keempat repo sejak 14 Des hijau** (satu run `ai` dibatalkan oleh `concurrency`, itu normal). `data` sekarang punya formatter, linter, pre-commit, test, dan CI. **Gap CI quality gate tinggal satu: test `api` (A1), yang sudah disiapkan di PR #30.**
-- **Risiko terbesar sekarang (H-4) ada di versi live, bukan di repo.** (1) `api` live masih `0990f3e` (14 Des), padahal main sudah menambah paginasi dan filter kehadiran (#28, #29). Web live masih aman karena pembaca paginasinya mau menerima respons lama, tapi fitur filter kehadiran belum bisa didemokan. (2) Bot Telegram belum aktif (webhook 503). (3) Tautan bot di situs live masih ke bot yang tidak ada (W6).
+- **Risiko terbesar sekarang (H-2) ada di versi live, bukan di repo.** Update 18 Des: `api` live sudah `c739c5d` (paginasi dan filter kehadiran ikut live), bot Telegram aktif, dan tautan bot di situs sudah benar. Job Cloud Scheduler `reminder-h1` dan `feedback-h1` dibuat 18 Des (09.00 WIB harian). Sisa: fix filter tema dashboard (#34) belum live, dan jalannya job pertama (19 Des) belum diverifikasi.
 - **`ai`** sekarang yang paling siap demo: versi live **tertelusur ke commit** (`/health` melaporkan `revision` dan `commit: 802c05c`), dan model intent, sentimen, serta indeks RAG semuanya `true`. Uji chat lewat `api` live: pertanyaan tentang Javara dijawab dari RAG.
-- **`web`** tidak berubah dari sisi tooling. Sisa temuan: belum ada test dan error boundary (W4), dan W6 (nama bot) yang **mudah diperbaiki tanpa ubah kode**: cukup buat repo Variable.
+- **`web`** tidak berubah dari sisi tooling. Sisa temuan: belum ada test dan error boundary (W4), dan sisa fallback nama bot lama di kode (W6, prioritas rendah).
 - **`api` PR #30** (test di CI, nama bot, bersihkan folder skill agen) sudah **approved** dan bisa di-merge, tapi CI-nya terakhir jalan pada base lama (sebelum #28 dan #29, saat test masih 90). Sesuai pelajaran 5 Des: **update ke main dan tunggu CI hijau lagi sebelum merge**, supaya langkah `npm test` baru teruji terhadap 124 test.
 - Pre-commit hook bisa dilewati (`--no-verify`, atau anggota yang belum `npm install`/`pre-commit install`), dan **branch protection masih belum dipasang di keempat repo** (dicek 16 Des: `Branch not protected`). CI tetap satu-satunya penjaga yang pasti, jadi kesepakatan tim tetap berlaku: **jangan merge PR yang CI-nya merah, dan jangan push langsung ke main.**
 
@@ -57,7 +57,7 @@
 ### 1. `javara-events-web` (React 19 + Vite 8 + TS)
 
 > Hasil di checkout bersih `ceab8db` (Node 24): `format:check` ✅ · `lint` ✅ (0 error, 3 warning) · `typecheck` ✅ · `build` ✅ · `npm audit --omit=dev` ✅ 0 kerentanan. Run CI dan Firebase di main ✅ (PR #30 dan #32, 15 Des).
-> Live (`asah-a26-cs286.web.app`, dicek 16 Des): bundle memanggil `javara-events-api-…asia-southeast2.run.app`, dan masih memuat `JavaraEventBot` (W6).
+> Live (`asah-a26-cs286.web.app`, dicek 16 Des): bundle memanggil `javara-events-api-…asia-southeast2.run.app`. Dicek ulang 18 Des: bundle sudah memuat `javara_events_a26_bot`, bukan `JavaraEventBot`.
 
 **Yang sudah baik**
 
@@ -79,15 +79,15 @@
 
 | # | Temuan | Dampak |
 | - | ------ | ------ |
-| W6 | **Nama bot Telegram di situs live masih salah (dicek ulang 16 Des).** Workflow membaca `vars.VITE_TELEGRAM_BOT`, tapi nilainya masih disimpan sebagai **Secret**, dan repo belum punya satu pun Variable. Akibatnya build memakai fallback `JavaraEventBot`, yang tidak ada di Telegram. Bot yang benar adalah **`javara_events_a26_bot`**. Fallback `JavaraEventBot` masih ada di `src/lib/chat.ts:23`, `src/pages/Sukses.tsx:24`, `src/pages/EventList.tsx:38`, dan `src/lib/registrasi.ts:51` (mode dummy). | Tombol *Tanya lewat Telegram* di Beranda dan halaman Sukses membuka bot yang tidak ada. **Perbaikan tercepat (tanpa PR):** buat **Variable** `VITE_TELEGRAM_BOT=javara_events_a26_bot`, hapus Secret-nya, lalu jalankan ulang workflow deploy. Mengganti fallback di 4 file kode bisa menyusul. |
+| W6 | **Fallback nama bot lama masih di kode.** Situs live sudah benar (`javara_events_a26_bot`, dicek 18 Des) karena Variable `VITE_TELEGRAM_BOT` terpasang. Fallback `JavaraEventBot` masih ada di `src/lib/chat.ts:23`, `src/pages/Sukses.tsx:24`, `src/pages/EventList.tsx:38`, dan `src/lib/registrasi.ts:51` (mode dummy). | Hanya berdampak bila Variable terhapus. Ganti fallback ke `javara_events_a26_bot` bila sempat. |
 | W4 | Belum ada test dan belum ada React Error Boundary. Router memakai `<BrowserRouter>` + `lazy()`, jadi `errorElement` tidak tersedia dan perlu komponen error boundary sendiri di sekitar `<Suspense>`. | Satu error render membuat seluruh halaman blank. Tab yang dibuka sebelum deploy baru juga bisa blank saat gagal memuat chunk lama. Relevan untuk SQ-FS-10. |
 | W7 | Default kode masih `VITE_USE_DUMMY !== 'false'` (8 file), jadi env yang kosong atau salah ketik diam-diam menyalakan dummy. | Risiko kecil selama Secret `VITE_USE_DUMMY` tidak diubah atau dihapus. Cukup diketahui saja. |
 
 ### 2. `javara-events-api` (Express 5 + Prisma 7 + Joi + TS 7)
 
 > Hasil di checkout bersih `e9232b1`: `format:check` ✅ · `lint` ✅ (0 temuan) · `typecheck` ✅ · `build` ✅ · `npm test` ✅ **124 lolos** (45 suite, 11 file, ±4 detik, env dari `.env.example` dengan Postgres lokal aktif). Dengan env CI saja (tanpa database): 118 lolos, 6 di-skip. Run CI di main sejak 14 Des ✅ 3/3.
-> Live di Cloud Run (dicek 16 Des): masih revisi `javara-events-api-00002-ttf` (14 Des, image `0990f3e`). **Main sudah 3 PR lebih maju** (#27 docs + script seed, #28 paginasi, #29 status kehadiran/Telegram + filter `is_attended`).
-> Uji live: `/health`, `/docs/` 200 · `GET /events?page=1&limit=2` mengembalikan **320 event tanpa paginasi** (versi lama) · `POST /chat` 200 (±1,5 detik, lewat `ai`, route `rag`) · `POST /telegram/webhook` 503.
+> Live di Cloud Run (dicek 18 Des): revisi `javara-events-api-00005-h7w` (17 Des, image `c739c5d` = PR #33), dengan env `TELEGRAM_*`. **Main 1 PR lebih maju** (#34 filter tema dashboard).
+> Uji live: `/health`, `/docs/` 200 · `GET /events?page=1&limit=2` mengembalikan **320 event tanpa paginasi** (versi lama) · `POST /chat` 200 (±1,5 detik, lewat `ai`, route `rag`) · `POST /telegram/webhook` 503 (16 Des), **401 tanpa secret** (18 Des, artinya Telegram sudah dikonfigurasi).
 
 **Yang sudah baik**
 
@@ -107,7 +107,7 @@
 
 | # | Temuan | Dampak |
 | - | ------ | ------ |
-| A3 | **Live tertinggal dari main, dan belum lengkap.** (1) Live masih `0990f3e`, jadi paginasi (#28) dan status kehadiran/filter `is_attended` + ringkasan di daftar pendaftar (#29) belum live. Web tetap jalan karena kompatibel dengan respons lama, tapi fitur baru di halaman Pendaftar belum bisa didemokan. (2) Env `TELEGRAM_*` belum dipasang (env live: `AI_INTERNAL_API_KEY`, `AI_SERVICE_URL`, `DATABASE_URL`, `GCS_BUCKET`, `INTERNAL_JOB_KEY`, `JWT_SECRET`), jadi webhook 503 dan bot belum bisa didemokan. (3) Belum terbukti ada akun admin di Neon. (4) Deploy masih manual. | Sebelum demo: merge PR #30, deploy ulang dari main terbaru **dengan** env `TELEGRAM_*` (ikuti checklist di `docs/deployment.md`), daftarkan webhook bot, lalu login dari situs live. Saat deploy ulang, kirim **semua** env/secret karena `--set-env-vars`/`--set-secrets` mengganti seluruh daftar. |
+| A3 | **Live hampir menyusul main (dicek 18 Des).** Sudah beres: live `c739c5d` memuat paginasi dan filter kehadiran, env `TELEGRAM_*` terpasang, bot aktif, dan 2 job Cloud Scheduler (`javara-reminder-h1`, `javara-feedback-h1`, 09.00 WIB) dibuat 18 Des. Sisa: (1) jalannya job pertama (19 Des 09.00 WIB) belum diverifikasi. (2) PR #34 (filter tema dashboard) belum live. (3) Belum terbukti ada akun admin di Neon. (4) Deploy masih manual. | Setelah 19 Des 09.00 WIB, cek `gcloud scheduler jobs describe` (status percobaan terakhir) dan log Cloud Run `[Jobs:`. Deploy ulang dari main untuk #34, dan kirim **semua** env/secret karena `--set-env-vars`/`--set-secrets` mengganti seluruh daftar. |
 | A1 | **Test belum jadi bukti otomatis.** Script `npm test` sudah ada di main, tapi `ci.yml` belum menjalankannya. **Perbaikan sudah siap di PR #30** (`npm test` dengan `JWT_SECRET: ci-only` + badge CI), approved dan bisa di-merge. | Lihat A10 sebelum merge. Setelah masuk, badge CI hijau membuktikan 118 test. 6 test integrasi tetap di-skip karena CI belum punya service Postgres (dicek 16 Des pada hasil gabungan PR #30 + main). Jika ingin ke-124 test ikut CI, tambahkan `services: postgres` + `prisma migrate deploy` di `ci.yml` (opsional). |
 | A10 | **PR #30 hijau di base lama.** CI PR #30 terakhir jalan 15 Des 08:36 (commit `010b51e`), sebelum #28 dan #29 masuk. Deskripsi PR juga masih menulis "90/90 tests pass", padahal main sekarang 124 test. | Klik *Update branch* (atau rebase ke main), tunggu CI hijau lagi (langkah `npm test` baru akan menjalankan 124 test: 118 lolos, 6 di-skip tanpa database), perbarui angka di deskripsi/README, baru merge. |
 | A5 | Folder skill agen (`.agents/`, `.claude/`, `.cursor/`, `.devin/`, 8 file) masih ter-commit di main. | Ditutup oleh PR #30. |
@@ -174,7 +174,7 @@ Guidebook **tidak menilai** linter atau CI secara langsung. Namun:
 
 - **Pemenuhan Indikator Teknis (40%)** dan **Penyelesaian Proyek (10%)** meminta *"bukti implementasi dan hasil pengujian"*.
   Badge CI hijau + jumlah test yang lolos adalah bukti yang mudah ditunjukkan saat presentasi. `ai` (295 test) dan `data` (30 test + validasi kontrak + cek reproducibility) sudah punya keduanya. `api` punya 124 test, tinggal memasukkannya ke CI lewat PR #30 (A1). `web` belum punya test (W4).
-- **Demo ke penilai** memakai situs live. Chatbot web → `api` → `ai` sudah berjalan end-to-end dengan model dan RAG asli. Yang belum siap: bot Telegram (A3), fitur paginasi/filter kehadiran yang belum live di `api` (A3), dan tautan bot di situs (W6).
+- **Demo ke penilai** memakai situs live. Chatbot web → `api` → `ai` sudah berjalan end-to-end dengan model dan RAG asli. Bot Telegram (penautan, chat, `/stop`) sudah bisa didemokan sejak 17 Des. Pengingat H-1 dan permintaan feedback H+1 dijadwalkan harian 09.00 WIB sejak 18 Des, dan jalan pertamanya belum diverifikasi (A3).
 - **Dokumentasi (20%)** dan **Peraturan Umum D.2** (README): lihat [audit-readme.md](audit-readme.md).
 - **Peraturan Umum D.3** (tidak ada credential di repo): aman. Riwayat git keempat repo bersih (dipindai 16 Des), `.env` tidak ter-track, dan `ai` punya detect-secrets. Ini penting karena keempat repo public.
 - **SQ-FS-13** (Git + GitHub): terpenuhi. Alur PR dipakai di semua repo.
