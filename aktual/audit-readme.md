@@ -1,6 +1,6 @@
 # Laporan Kualitas Dokumentasi (README) — Javara Events
 
-> Terakhir diperbarui: **18 Desember 2026** (K3: teks poster dengan Pillow). Audit penuh terakhir: 16 Desember 2026, malam (H-4 sebelum tenggat 20 Desember 2026). Audit ulang setelah keempat README disusun ulang ke **kerangka standar** (§8).
+> Terakhir diperbarui: **19 Desember 2026** (W8: `QA-CHECKLIST.md` dihapus). Sebelumnya 18 Desember 2026 (K3: teks poster dengan Pillow). Audit penuh terakhir: 16 Desember 2026, malam (H-4 sebelum tenggat 20 Desember 2026). Audit ulang setelah keempat README disusun ulang ke **kerangka standar** (§8).
 > Jadwal README final di WBS 12.1.2–12.1.5 adalah **14–17 Desember (M4)**. Fokus laporan ini: urutan section, penggunaan bahasa, isi yang salah atau usang, dan sisa pekerjaan sebelum README dikunci.
 > Laporan pendamping: [audit-repo.md](audit-repo.md) (tooling, CI, dan deploy).
 
@@ -50,7 +50,6 @@ Skala skor: **1** (sangat kurang) sampai **5** (sangat baik).
 - **Risiko terbesar sekarang bukan isi, tapi merge.** Sebelum kelima PR masuk `main`, penilai tetap melihat README lama, termasuk password dummy di `web` (pelanggaran D.3).
 - **Sisa pekerjaan yang butuh input tim, bukan penulisan ulang:**
   - skor lembar evaluasi draft promosi (`ai`, I10)
-  - hasil QA manual `web` (W8)
   - alasan 2 perubahan dari Project Plan (`ai`, K3)
   - status izin aset pihak ketiga (`web`, W5)
   - ID peserta di README `data` (D12)
@@ -81,7 +80,7 @@ Ciri umum: bernomor `## 1.`–`## 10.`, Title Case dengan `&`, tanpa nomor WBS d
 | 4d | `### Panel Admin (Bahasa Indonesia)`            | H3  | 97–107  | 214  | ID     | Tabel rute admin, termasuk pencarian event dan validasi caption                      | 4    |
 | 4e | `### Endpoint API (Kontrak BE v1.2)`            | H3  | 108–124 | 106  | —      | Tabel fitur → endpoint                                                               | 4    |
 | 5  | `## 5. Alasan Desain & Aksesibilitas`           | H2  | 125–136 | 230  | ID     | Palet, tipografi, bahasa UI, kontras, responsivitas + tautan Figma                   | ✱5   |
-| 6  | `## 6. Pengujian & Kualitas Kode`               | H2  | 137–143 | 57   | ID     | CI (format, lint, typecheck, build) + QA manual 54 kasus                             | 6    |
+| 6  | `## 6. Pengujian & Kualitas Kode`               | H2  | 137–143 | 57   | ID     | CI (format, lint, typecheck, build) + uji manual di tab Test Cases spreadsheet       | 6    |
 | 7  | `## 7. Deploy`                                  | H2  | 144–156 | 74   | ID     | Firebase Hosting lewat GitHub Actions, Secrets vs Variables                          | 7    |
 | 8  | `## 8. Struktur Folder`                         | H2  | 157–185 | 100  | ID (+EN komentar) | Pohon folder + tabel dokumen pendamping                                   | 8    |
 | 9  | `## 9. Sumber Data, Aset & Lisensi`             | H2  | 186–213 | 217  | ID     | Sumber data, aset pihak ketiga (`ASET.md`), tabel lisensi library                    | 9    |
@@ -258,7 +257,7 @@ Isi sel: **nomor dan nama heading persis** di README tersebut.
 | Cara deploy                                   | ✅  | ✅  | ✅  | — (dijelaskan tidak berlaku) |
 | URL live                                      | ✅  | ✅  | ✅  | ✅   |
 | Struktur folder                               | ✅  | ✅  | ✅  | ✅   |
-| Cara menjalankan test + hasil berupa angka    | ⚠️ (QA manual belum diisi, W8) | ✅ (124) | ✅ (315 / 1 skip) | ✅ (30) |
+| Cara menjalankan test + hasil berupa angka    | ⚠️ (tanpa test runner; uji manual di spreadsheet, W8) | ✅ (124) | ✅ (315 / 1 skip) | ✅ (30) |
 | Sumber data / aset + lisensi library          | ✅ (izin aset belum dikonfirmasi, W5) | ✅ | ✅ | ✅ |
 | Keterbatasan + pernyataan data sintetis       | ✅  | ✅  | ✅  | ✅   |
 | Perubahan dari Project Plan                   | —   | —   | ❌ (K3) | —  |
@@ -350,7 +349,7 @@ Status per butir audit sebelumnya. Butir yang sudah selesai ditulis singkat agar
 | W5 | Status izin 9 aset pihak ketiga di `ASET.md` masih *belum dikonfirmasi*. README sudah menautkan `ASET.md` dan menulis statusnya dengan jujur. | ⏳ Terbuka (keputusan tim: konfirmasi izin atau turunkan logo sebelum demo) |
 | W6 | Keterbatasan usang; tidak ada section Pengujian | ✅ Selesai (#33) |
 | W7 | Nama bot salah | ✅ Selesai (README menulis bot tim + peringatan fallback) |
-| W8 | **Baru.** §6 menulis hasil 54 kasus QA manual "belum dicatat di berkas itu". Ini satu-satunya repo tanpa bukti pengujian berupa angka. | ⏳ Terbuka (Farrel mengisi `QA-CHECKLIST.md`, lalu README menyebut jumlah lulus) |
+| W8 | **Baru.** §6 menulis hasil 54 kasus QA manual "belum dicatat di berkas itu". Ini satu-satunya repo tanpa bukti pengujian berupa angka. | ✅ Ditutup 19 Des: tim memutuskan tidak mengerjakan `QA-CHECKLIST.md` karena redundan dengan tab Test Cases di spreadsheet catatan pengujian. File dihapus dan §6 merujuk spreadsheet di branch `docs/hapus-qa-checklist` repo `web` (belum di-commit) |
 
 ### 7.2 `api` — skor 4,5
 
@@ -460,7 +459,7 @@ PIC mengikuti WBS 12.1.x. Koordinator: Naufal. Jadwal WBS untuk README berakhir 
 
 | # | Aksi | Repo |
 | - | ---- | ---- |
-| 7 | Isi hasil 54 kasus `QA-CHECKLIST.md` dan sebutkan jumlah lulus di README §6 (W8). | web |
+| 7 | ~~Isi hasil 54 kasus `QA-CHECKLIST.md`~~ Dibatalkan: file dihapus, uji manual di spreadsheet (W8). | web |
 | 8 | Tautkan "Dokumen Alasan Desain Javara" atau hapus penyebutannya (W4). Putuskan status 9 aset pihak ketiga (W5). | web |
 | 9 | Putuskan ID peserta Asah di README `data` (D12) dan status repo public vs private (D.1). | data, semua |
 
