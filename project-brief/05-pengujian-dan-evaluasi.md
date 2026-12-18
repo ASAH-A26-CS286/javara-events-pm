@@ -18,7 +18,7 @@
 | Chat di luar konteks / confidence rendah | Kirim 14 pertanyaan di luar konteks yang tidak ada di dataset (8 umum, 6 jebakan yang memakai kata dari domain Javara). Seharusnya ditolak sopan atau diminta menulis ulang. | Sebagian lulus. 7 ditolak, 2 diminta menulis ulang (confidence < 0,30), dan 5 masuk alur lain (mis. "cara daftar CPNS" dijawab langkah pendaftaran event). Tidak ada pertanyaan yang dijawab dengan informasi karangan. Bukti: <mark>[tautan]</mark> | Perlu tambahan contoh `di_luar_konteks` berupa kalimat permintaan di dataset, latih ulang, lalu uji dengan pertanyaan baru. <mark>[isi: dikerjakan atau dicatat sebagai keterbatasan]</mark> |
 | Akses di HP / browser | Buka aplikasi di browser HP dan desktop (360px, 768px, 1280px), lalu jalankan alur peserta dan admin. Seharusnya tampilan dan fungsi berjalan. | <mark>[Lulus/Gagal; hasil]</mark>. Bukti: <mark>[tautan]</mark> | <mark>[Isi / Tidak ada]</mark> |
 | Kemudahan penggunaan | <mark>[Siapa]</mark> mengikuti panduan peserta dan panduan admin untuk <mark>[tugas]</mark>. Seharusnya tugas selesai tanpa bantuan dan pesan dipahami. | <mark>[Hasil]</mark>. Bukti: <mark>[tautan]</mark> | <mark>[Isi / Tidak ada]</mark> |
-| Uji otomatis dan CI | Jalankan test otomatis di setiap repo. Seharusnya semua test lulus. | Lulus. Back-end 124 test, AI service 295 test (1 dilewati karena butuh berkas data uji), dan data 30 test, ditambah validasi kontrak data dan cek reproducibility dataset di CI. Bukti: <mark>[tautan]</mark> | <mark>[cek: test back-end baru ikut CI setelah PR terkait di-merge]</mark> |
+| Uji otomatis dan CI | Jalankan test otomatis di setiap repo. Seharusnya semua test lulus. | Lulus. Back-end 124 test, AI service 315 test (1 dilewati karena butuh berkas data uji), dan data 30 test, ditambah validasi kontrak data dan cek reproducibility dataset di CI. Bukti: <mark>[tautan]</mark> | <mark>[cek: test back-end baru ikut CI setelah PR terkait di-merge]</mark> |
 
 ## Evaluasi AI
 
@@ -32,7 +32,7 @@ Detail: <mark>[tautan README `javara-events-ai` bagian perbandingan model]</mark
 
 ### Generator caption & gambar promosi
 
-Caption dibuat dengan Gemini `gemini-3.5-flash-lite` memakai template prompt, contoh few-shot, dan profil gaya bahasa Javara. Caption hanya diterima bila memuat judul, tanggal dan jam WIB, lokasi, dan tautan pendaftaran; jika gagal, sistem memakai template. Gambar 4:5 dan 9:16 dibuat dengan `gemini-3.1-flash-image`, dengan `gemini-2.5-flash-image` dan background bawaan sebagai cadangan. Gambar saat ini berupa background tanpa teks event.
+Caption dibuat dengan Gemini `gemini-3.5-flash-lite` memakai template prompt, contoh few-shot, dan profil gaya bahasa Javara. Caption hanya diterima bila memuat judul, tanggal dan jam WIB, lokasi, dan tautan pendaftaran; jika gagal, sistem memakai template. Gambar 4:5 dan 9:16 dibuat dengan `gemini-3.1-flash-image`, dengan `gemini-2.5-flash-image` dan background bawaan sebagai cadangan. Teks event (logo, tema, judul, tanggal dan jam WIB, lokasi, kolaborator) lalu ditempel dengan Pillow di zona teks sesuai arketipe layout, bukan digambar model, sehingga tidak bisa salah eja. Judul panjang mengecil otomatis dan tidak pernah dipotong.
 
 <mark>[Rangkuman hasil rubrik (10 event × 4 kriteria × 2 penilai): rata-rata per kriteria vs ambang, catatan perbaikan, keterbatasan.]</mark>
 

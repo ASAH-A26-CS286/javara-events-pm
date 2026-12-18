@@ -8,11 +8,11 @@
 | Pengguna | Admin tim Javara (panel `/admin/*`) dan calon peserta event (halaman publik) |
 | Cara kerja sebelumnya | Pencatatan event, pendaftar, dan kehadiran terpisah-pisah; konten promosi disusun manual per event. Tidak ada metrik baku untuk keterisian dan *no-show*. |
 | Peran Full-stack | Halaman daftar & detail event, pendaftaran + kode pendaftaran, login admin, pengelolaan event, daftar pendaftar + check-in, halaman promosi (tinjau, sunting, buat ulang, salin, unduh), dashboard, halaman Bantuan; back-end Express + PostgreSQL yang menghubungkan layanan AI dan data. |
-| Peran Gen AI | Model intent buatan tim (TF-IDF + Logistic Regression, 5 intent) yang mengarahkan asisten chat "Tanya Javara"; model sentimen feedback; RAG untuk info Javara; generator caption & background poster 4:5 dan 9:16 berbasis Gemini dengan cadangan template. |
+| Peran Gen AI | Model intent buatan tim (TF-IDF + Logistic Regression, 5 intent) yang mengarahkan asisten chat "Tanya Javara"; model sentimen feedback; RAG untuk info Javara; generator caption & poster 4:5 dan 9:16 berbasis Gemini dengan cadangan template, lalu teks event ditempel dengan Pillow. |
 | Peran Data Science | Data sintetis event (320 event), wrangling (28.188 → 27.188 baris, log pembersihan), 5 metrik performa event, EDA + rekomendasi, dataset intent (600) dan sentimen (400), knowledge base, spesifikasi dashboard. |
-| Hasil yang **sudah terbukti** (+ angka) | F1-macro intent 0,846 (150 data uji, terpisah per klaster); F1-macro sentimen 0,725 (80 data uji); 5 alur chat diverifikasi di aplikasi online (16 Des); 14 pertanyaan di luar konteks: 7 ditolak, 2 diminta mengulang, 5 salah alur, 0 jawaban karangan; 449 test otomatis lulus (api 124, ai 295, data 30). <mark>[Tambahkan skor evaluasi draft promosi dari bagian 5.]</mark> |
+| Hasil yang **sudah terbukti** (+ angka) | F1-macro intent 0,846 (150 data uji, terpisah per klaster); F1-macro sentimen 0,725 (80 data uji); 5 alur chat diverifikasi di aplikasi online (16 Des); 14 pertanyaan di luar konteks: 7 ditolak, 2 diminta mengulang, 5 salah alur, 0 jawaban karangan; 469 test otomatis lulus (api 124, ai 315, data 30). <mark>[Tambahkan skor evaluasi draft promosi dari bagian 5.]</mark> |
 | Manfaat yang **masih harapan** | Draft promosi lebih cepat disiapkan; performa event lebih mudah dibandingkan; calon peserta mendapat jawaban kapan saja. Penghematan waktu belum diukur. |
-| Keterbatasan utama | Semua data sintetis; poster baru berupa background tanpa teks event; belum diuji pada operasional Javara; pencocokan angka dashboard live dengan notebook belum dilakukan. <mark>[Tambahkan bot Telegram bila sampai pengumpulan belum aktif.]</mark> |
+| Keterbatasan utama | Semua data sintetis; belum diuji pada operasional Javara; pencocokan angka dashboard live dengan notebook belum dilakukan. <mark>[Tambahkan bot Telegram bila sampai pengumpulan belum aktif.]</mark> |
 
 ## Ringkasan
 
