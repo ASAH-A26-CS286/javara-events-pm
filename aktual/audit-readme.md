@@ -1,6 +1,6 @@
 # Laporan Kualitas Dokumentasi (README) — Javara Events
 
-> Terakhir diperbarui: **16 Desember 2026, malam** (H-4 sebelum tenggat 20 Desember 2026). Audit ulang setelah keempat README disusun ulang ke **kerangka standar** (§8).
+> Terakhir diperbarui: **18 Desember 2026** (K3: teks poster dengan Pillow). Audit penuh terakhir: 16 Desember 2026, malam (H-4 sebelum tenggat 20 Desember 2026). Audit ulang setelah keempat README disusun ulang ke **kerangka standar** (§8).
 > Jadwal README final di WBS 12.1.2–12.1.5 adalah **14–17 Desember (M4)**. Fokus laporan ini: urutan section, penggunaan bahasa, isi yang salah atau usang, dan sisa pekerjaan sebelum README dikunci.
 > Laporan pendamping: [audit-repo.md](audit-repo.md) (tooling, CI, dan deploy).
 
@@ -258,7 +258,7 @@ Isi sel: **nomor dan nama heading persis** di README tersebut.
 | Cara deploy                                   | ✅  | ✅  | ✅  | — (dijelaskan tidak berlaku) |
 | URL live                                      | ✅  | ✅  | ✅  | ✅   |
 | Struktur folder                               | ✅  | ✅  | ✅  | ✅   |
-| Cara menjalankan test + hasil berupa angka    | ⚠️ (QA manual belum diisi, W8) | ✅ (124) | ✅ (295 / 1 skip) | ✅ (30) |
+| Cara menjalankan test + hasil berupa angka    | ⚠️ (QA manual belum diisi, W8) | ✅ (124) | ✅ (315 / 1 skip) | ✅ (30) |
 | Sumber data / aset + lisensi library          | ✅ (izin aset belum dikonfirmasi, W5) | ✅ | ✅ | ✅ |
 | Keterbatasan + pernyataan data sintetis       | ✅  | ✅  | ✅  | ✅   |
 | Perubahan dari Project Plan                   | —   | —   | ❌ (K3) | —  |
@@ -272,7 +272,7 @@ Isi sel: **nomor dan nama heading persis** di README tersebut.
 | #  | Temuan | Status |
 | -- | ------ | ------ |
 | K1 | Judul endpoint di README `web` "Kontrak BE v1.1-draft". | ✅ Selesai (#33: v1.2) |
-| K3 | Project Plan dan kontrak API menetapkan **Claude sebagai cadangan caption** dan **teks event ditempel sistem pada poster**. Kode: Gemini → template, dan poster masih berupa background saja. Keterbatasan poster sudah tertulis di README `ai` §5.6 dan §10, tapi **alasan kedua perubahan belum ada** (kriteria Penyelesaian Proyek 10%). | ⏳ Rujukan dan kondisi kode sudah dicatat di `CLAUDE.md` lokal `ai`. Tinggal alasan dari tim, lalu dipindah ke README `ai` §10 sebagai sub-bagian "Perubahan dari Project Plan". |
+| K3 | Project Plan dan kontrak API menetapkan **Claude sebagai cadangan caption** dan **teks event ditempel sistem pada poster**. Kode: Gemini → template. **Teks poster sudah sesuai rencana (18 Des):** Pillow menempel logo, tema, judul, tanggal dan jam WIB, lokasi, dan kolaborator (`app/services/image_compose.py`, README `ai` §5.6). Tinggal **alasan perubahan Claude** (kriteria Penyelesaian Proyek 10%). | ⏳ Teks poster selesai. Tinggal alasan Claude dari tim, lalu dipindah ke README `ai` §10 sebagai sub-bagian "Perubahan dari Project Plan". |
 | K4 | README `ai` menulis `/docs` mati di produksi, padahal hidup. | ✅ Selesai (#28: URL `/docs` live dicantumkan) |
 | K5 | Nama bot Telegram berbeda antar-repo. | ✅ Selesai di README. Variable `VITE_TELEGRAM_BOT` di repo `web` sudah benar (`javara_events_a26_bot`); situs live baru berubah setelah redeploy (audit-repo W6). |
 | K6 | Skor CV model sentimen yang sama: 0,714 (`ai`) vs 0,6865 (`data`). | ✅ Selesai (#8: catatan perbedaan fold + tautan dokumen rekonsiliasi) |
@@ -319,7 +319,7 @@ Isi sel: **nomor dan nama heading persis** di README tersebut.
 | 2 | Data & sumber + preprocessing          | ✅     | §5.1 |
 | 3 | Model intent (balance, ≥2 model, F1-macro, tuning, confusion matrix, threshold) | ⚠️ | Semua ada **kecuali confusion matrix** intent (I11). |
 | 4 | Model sentimen                         | ✅     | §5.1 |
-| 5 | Generator konten                       | ⚠️     | Lengkap, tapi alasan perubahan Claude dan teks poster belum ada (K3). |
+| 5 | Generator konten                       | ⚠️     | Lengkap, termasuk penempelan teks poster dengan Pillow. Tinggal alasan perubahan Claude (K3). |
 | 6 | Chatbot (kanal, routing, RAG, SLM, SLM vs Gemini, pertanyaan di luar konteks) | ⚠️ | Semua ada **kecuali perbandingan SLM vs Gemini** (I11). |
 | 7 | Dokumentasi API                        | ✅     | `/docs` live ditautkan (K4 selesai). |
 | 8 | Hasil evaluasi draft promosi           | ⚠️     | Lembar penilaian kini ditautkan di §6, tapi **skornya masih kosong** (I10). |
@@ -364,7 +364,7 @@ Status per butir audit sebelumnya. Butir yang sudah selesai ditulis singkat agar
 
 ### 7.3 `ai` — skor 4,5
 
-**Kekuatan:** isi teknis terbaik, dan sekarang juga mudah diikuti: urutannya sama dengan repo lain, hasil model ada di awal slot 5, dan keterbatasan ditulis lengkap dan jujur (6 rute salah, kelas terlemah, kuota Gemini, poster tanpa teks).
+**Kekuatan:** isi teknis terbaik, dan sekarang juga mudah diikuti: urutannya sama dengan repo lain, hasil model ada di awal slot 5, dan keterbatasan ditulis lengkap dan jujur (6 rute salah, kelas terlemah, kuota Gemini, logo poster masih wordmark).
 
 | # | Masalah | Status |
 | - | ------- | ------ |

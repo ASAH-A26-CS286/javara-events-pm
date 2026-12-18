@@ -2,7 +2,7 @@
 
 Peta resource Google Cloud yang dipakai capstone Javara. File ini diimpor ke `CLAUDE.md` setiap repo kode, jadi tulis **fakta infrastruktur yang menetap saja**, ringkas. Resource sementara (job sekali jalan, image lama, versi secret nonaktif) tidak dicatat di sini.
 
-> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **16 Des 2026** untuk service Cloud Run `javara-events-ai` dan `javara-events-slm`, dan pada **15 Des 2026** untuk bagian `javara-events-api`, Cloud Scheduler, Secret Manager, dan Artifact Registry. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
+> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **18 Des 2026** untuk service Cloud Run `javara-events-ai`, pada **16 Des 2026** untuk `javara-events-slm`, dan pada **15 Des 2026** untuk bagian `javara-events-api`, Cloud Scheduler, Secret Manager, dan Artifact Registry. Label sentimen feedback di DB production dicek lewat `GET /api/v1/feedbacks` pada **17 Des 2026**. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
 >
 > **Jangan pernah menulis nilai secret di sini** (API key, password, token, isi `DATABASE_URL`). Cukup nama secret-nya.
 
@@ -33,7 +33,7 @@ Website (Firebase Hosting) ──REST /api/v1──▶ javara-events-api (Cloud 
 |---|---|---|---|---|
 | Front-end | `javara-events-web` | Firebase Hosting | ✅ Live | https://asah-a26-cs286.web.app |
 | Back-end | `javara-events-api` | Cloud Run service `javara-events-api` + job `javara-events-api-migrate` dan `javara-events-api-seed` | ✅ Live, publik (image `0990f3e`) | https://javara-events-api-ks6ykc5vqa-et.a.run.app |
-| AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`, image `802c05c`, model intent & sentimen dan index RAG termuat, SLM nonaktif) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
+| AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`, revisi `00010-p7s`, image `1e45dbb` dengan teks poster Pillow, model intent & sentimen dan index RAG termuat, SLM nonaktif) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
 | SLM (Ollama) | `javara-events-ai` (subfolder) | Cloud Run `javara-events-slm` | ⏸️ Ada, privat, tapi tidak dipanggil (terlalu lambat di CPU, lihat di bawah) | https://javara-events-slm-ks6ykc5vqa-et.a.run.app |
 | Database | `javara-events-api` | Neon PostgreSQL | ✅ Skema termigrasi lewat job migrate | — |
 | Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | 🟡 API aktif, **0 job** (dicek 15 Des) | — |
@@ -44,8 +44,11 @@ Setiap service juga punya URL alias berformat `https://<service>-625892590530.as
 ## Cloud Run
 
 ### `javara-events-ai`
-- Image: `asia-southeast2-docker.pkg.dev/asah-a26-cs286/cloud-run-source-deploy/javara-events-ai` (deploy `--source`, tag `latest`)
-- Resource: 1 vCPU, 512 MiB, concurrency 80, timeout 300 dtk, startup CPU boost
+- Image: `asia-southeast2-docker.pkg.dev/asah-a26-cs286/cloud-run-source-deploy/javara-events-ai:<commit>` (dibangun `deploy.sh` lewat `gcloud builds submit`; env `GIT_SHA` = commit). Live per 18 Des: revisi `javara-events-ai-00010-p7s`, commit `1e45dbb` (PR #31, teks poster Pillow), 100% traffic, traffic mengikuti revisi terbaru.
+- Resource: 1 vCPU, **1 GiB** (dinaikkan dari 512 MiB pada 18 Des), concurrency 80, timeout 300 dtk, startup CPU boost
+- **Memori minimal 1 GiB.** Sejak compositing poster Pillow, 512 MiB habis saat `/generate-image` (log 18 Des: "Memory limit of 512 MiB exceeded" 2 kali dari ±11 panggilan, 1 berakhir `500`). `deploy.sh` mempertahankan setelan resource service, jadi jangan turunkan memori lewat `--memory`.
+- **Request bersamaan:** compositing punya jatah 3 dtk (`IMAGE_COMPOSE_TIMEOUT_SECONDS`, default `3.0`). Uji 18 Des: 3 request `/generate-image` sekaligus (6 poster di 1 vCPU) melewati jatah itu, termasuk percobaan ulang dengan background bawaan, sehingga ketiganya `500`. Satu request per waktu berhasil (3/3, 10–16 dtk). Saat demo jangan generate di beberapa tab sekaligus, dan lakukan satu generate pemanasan. Jika perlu lebih tahan beban: `--cpu=2` atau naikkan env tersebut (total tetap di bawah `image_deadline_seconds` 42 dtk).
+- **Deploy uji `--no-traffic` + tag mengunci traffic** ke revisi lama. Deploy `main` berikutnya hanya membuat revisi *Retired* tanpa traffic (terjadi 18 Des: `00009-78v` dari `main` tidak menerima traffic, produksi tetap di `00007-gh6`). Setelah uji lewat URL tag, jalankan `gcloud run services update-traffic javara-events-ai --project=$P --region=$R --to-latest`, lalu `--remove-tags <tag>`, dan cek bahwa `status.traffic` menunjukkan `latestRevision: true`.
 - Service account runtime: `javara-events-ai@asah-a26-cs286.iam.gserviceaccount.com`
 - Akses: ingress `all`, invoker `allUsers`. Endpoint dilindungi di level aplikasi oleh header `X-API-Key` (`INTERNAL_API_KEY`).
 - Env var:
@@ -58,6 +61,7 @@ Setiap service juga punya URL alias berformat `https://<service>-625892590530.as
   | `INTERNAL_API_KEY` | secret `internal-api-key:latest` |
   | `SLM_USE_ID_TOKEN` | plain: `true` (memanggil SLM pakai ID token SA) |
   | `SLM_MODEL` | plain: `gemma4:e2b` |
+  | `GIT_SHA` | plain: commit image (diisi `deploy.sh`), saat ini `1e45dbb` |
 
   `ANTHROPIC_API_KEY` hanya ada di `.env` lokal, tidak di Cloud Run (fitur Claude sedang ditahan).
 
@@ -107,6 +111,7 @@ Perintah deploy lengkap ada di `javara-events-api/docs/deployment.md` (masuk lew
   - Rollback revisi **tidak** memundurkan migrasi yang sudah jalan.
 - **Sebelum memakai perintah deploy di `docs/deployment.md` (PR #27)**: `--set-secrets` di sana memanggil `telegram-bot-token` dan `telegram-webhook-secret` yang belum ada, jadi deploy akan gagal. Buat secret-nya dan beri `secretAccessor` ke SA `javara-events-api` dulu, atau hapus dua entri itu sampai Telegram siap. Perintah itu juga tidak memuat `--max-instances=2` dan setelan resource. Aman untuk service yang sudah ada (nilai lama ikut terbawa), tapi tidak cukup untuk membuat service dari nol.
 - **Seed data**: Cloud Run job `javara-events-api-seed` (image `javara-events-api-seed:0990f3e`, perintah `npm run db:seed`, SA `javara-events-api`, secret `database-url`, `jwt-secret`, `internal-api-key`; terakhir dijalankan 14 Des). Image ini membawa CSV seed, tapi **resep build-nya tidak ada** di `Dockerfile`/`cloudbuild.yaml`, jadi belum bisa dibuat ulang dari repo. Alternatif: jalankan `npm run db:seed:sync` lalu `npm run db:seed` dari laptop. Bukan bagian dari deploy rutin.
+- **Label sentimen feedback**: seluruh 5.318 feedback di DB production diklasifikasi `tfidf-logreg-sentiment-v1` lewat backfill ulang dari laptop pada 17 Des (`npm run db:backfill:sentiment -- --force`, env `DATABASE_URL`, `AI_SERVICE_URL`, `AI_INTERNAL_API_KEY` dari secret di atas). Hasilnya 50,9% positif. Sebelum itu semua label berasal dari mock classifier (`confidence` tepat 0.85/0.55, 100% positif), karena backfill pertama dijalankan sebelum model asli di-deploy. Tanpa `--force`, backfill hanya mengisi baris yang `sentiment`-nya kosong. Jadi jalankan ulang dengan `--force` setiap kali model sentimen diganti, lalu cek `modelUsed` di ringkasan output.
 
 ## Secret Manager
 
@@ -203,6 +208,7 @@ gcloud artifacts repositories list --project=$P
 gcloud iam service-accounts list --project=$P
 gcloud services list --enabled --project=$P
 gcloud run services describe javara-events-api --project=$P --region=$R  # env, secret, SA, image tag
+gcloud run services describe javara-events-ai --project=$P --region=$R --format='yaml(status.traffic)'  # revisi mana yang menerima traffic
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://javara-events-api-ks6ykc5vqa-et.a.run.app/api/v1/telegram/webhook  # 503 = Telegram belum dikonfigurasi
 gcloud secrets get-iam-policy database-url --project=$P                  # siapa yang boleh membaca
 gcloud artifacts docker images list $IMAGE --include-tags                 # image + tag SHA
