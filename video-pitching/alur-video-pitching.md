@@ -174,6 +174,6 @@ Slide sudah dibuat dari versi 17 Des. Perubahan karena Telegram aktif:
 | Revisi slide 4, 5, 6, 8, 9, 10 (lihat tabel di atas) | <mark>[isi]</mark> |
 | Rekaman layar demo ①–⑤ (web + HP + Telegram) | <mark>[isi]</mark> |
 | Memicu job H-1/H+1 saat rekaman | <mark>[isi]</mark> |
-| Take suara/video per pembicara (lihat naskah) | Masing-masing |
+| Take video wajah + suara per pembicara (lihat naskah), batas 19 Des 21.00 WIB | Masing-masing |
 | Editing & cek durasi | <mark>[isi]</mark> |
 | Review akhir terhadap rubrik | Semua |

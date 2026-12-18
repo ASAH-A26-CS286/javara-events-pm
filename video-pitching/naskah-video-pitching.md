@@ -9,7 +9,7 @@
 1. Cari namamu di **Tabel pembicara** di bawah. Kamu hanya perlu merekam bagian yang tertulis di kolom "Bagianmu".
 2. Baca naskahmu keras-keras dengan stopwatch. Kecepatan normal ±2,3 kata per detik. Jika lebih dari durasi, buang kalimat bertanda **(opsional)** dulu.
 3. Rekam per bagian (satu file per kode bagian), bukan satu file panjang. Jika salah ucap, ulangi dari awal kalimat. Editor yang memotong.
-4. Kirim file ke editor dengan nama sesuai kode, mis. `S2_krisna.mp4`, `D3b_bardana.m4a`.
+4. Kirim file ke editor dengan nama sesuai kode, mis. `S2_krisna.mp4`, `D3b_bardana.mp4`.
 
 **Keterangan tanda di naskah**
 
@@ -42,12 +42,12 @@
 | S1 | 0:00–0:20 | 20 dtk | Naufal | Pembuka | Wajah + suara |
 | S2 | 0:20–1:15 | 55 dtk | Krisna | Masalah Javara & tujuan | Wajah + suara |
 | S3 | 1:15–2:00 | 45 dtk | Bardana | Solusi & arsitektur | Wajah + suara |
-| D1 | 2:00–2:40 | 40 dtk | Farrel | ① Login & buat event | Suara (voice-over) |
-| D2 | 2:43–3:53 | 70 dtk | Naufal | ② Generate caption & gambar | Suara (voice-over) |
-| D3a | 3:56–4:21 | 25 dtk | Aminadab | ③ Cari event & Tanya Javara | Suara (voice-over) |
-| D3b | 4:21–5:11 | 50 dtk | Bardana | ③ Daftar + Telegram + pengingat H-1 | Suara (voice-over) |
-| D4 | 5:14–5:59 | 45 dtk | Farrel | ④ Check-in + ulasan H+1 | Suara (voice-over) |
-| D5 | 6:02–6:57 | 55 dtk | Krisna | ⑤ Dashboard | Suara (voice-over) |
+| D1 | 2:00–2:40 | 40 dtk | Farrel | ① Login & buat event | Wajah + voice-over |
+| D2 | 2:43–3:53 | 70 dtk | Naufal | ② Generate caption & gambar | Wajah + voice-over |
+| D3a | 3:56–4:21 | 25 dtk | Aminadab | ③ Cari event & Tanya Javara | Wajah + voice-over |
+| D3b | 4:21–5:11 | 50 dtk | Bardana | ③ Daftar + Telegram + pengingat H-1 | Wajah + voice-over |
+| D4 | 5:14–5:59 | 45 dtk | Farrel | ④ Check-in + ulasan H+1 | Wajah + voice-over |
+| D5 | 6:02–6:57 | 55 dtk | Krisna | ⑤ Dashboard | Wajah + voice-over |
 | S5a | 7:00–7:35 | 35 dtk | Aminadab | Hasil AI | Wajah + suara |
 | S5b | 7:35–8:10 | 35 dtk | Zaky | Hasil data | Wajah + suara |
 | S5c | 8:10–8:40 | 30 dtk | Farrel | Hasil aplikasi | Wajah + suara |
@@ -56,10 +56,10 @@
 
 Jeda 3 detik di antara bagian demo (±15 detik total) dipakai editor untuk transisi dan penanda langkah ①–⑤.
 
-**Wajah + suara:** rekam dirimu sambil bicara. Editor menampilkan wajahmu kecil di pojok slide.
-**Suara (voice-over):** cukup rekam suara sambil melihat rekaman layar demo dari PIC rekaman, supaya bicaramu pas dengan gerakan di layar.
+Sesuai ketentuan capstone, **wajah setiap pembicara wajib tampil**. Jadi semua take berupa video wajah + suara, tidak ada take audio saja.
 
-<mark>[Tim putuskan: wajah tampil di segmen slide atau suara saja di semua bagian. Jika suara saja, semua take cukup audio.]</mark>
+**Wajah + suara:** rekam dirimu sambil bicara. Editor menampilkan wajahmu kecil di pojok slide.
+**Wajah + voice-over:** rekam wajahmu sambil menonton rekaman layar demo dari PIC rekaman, misalnya diputar di laptop sementara kamera HP merekam wajahmu. Bicaramu harus pas dengan gerakan di layar. Editor menampilkan wajahmu kecil di pojok rekaman demo.
 
 ---
 
@@ -254,19 +254,20 @@ Catatan: jeda 1 detik sebelum "Terima kasih", lalu tetap tatap kamera 2 detik se
 
 **Sebelum merekam**
 - Baca naskahmu 2–3 kali dengan stopwatch. Jika lebih dari 5 detik melebihi durasi, buang kalimat **(opsional)** atau ringkas kalimatmu sendiri, lalu kabari editor.
-- Untuk bagian demo (D1–D5), tonton dulu rekaman layar langkahmu dari PIC rekaman.
+- Untuk bagian demo (D1–D5), tonton dulu rekaman layar langkahmu dari PIC rekaman, lalu siapkan cara memutarnya saat kamu merekam wajah.
 
 **Saat merekam**
 - Ruangan tenang, tanpa kipas angin atau AC berisik. Matikan notifikasi HP.
 - Mikrofon/HP berjarak ±20 cm dari mulut. Earphone dengan mic lebih baik daripada mic laptop.
-- Take wajah: kamera setinggi mata, cahaya dari depan (menghadap jendela), latar polos, landscape 1080p.
+- Kamera setinggi mata, cahaya dari depan (menghadap jendela), latar polos, landscape 1080p.
 - Beri jeda diam 2 detik di awal dan akhir setiap file.
 - Ucapkan angka desimal dengan "koma": "nol koma delapan empat enam", "sembilan puluh satu koma delapan enam persen".
 
 **Setelah merekam**
 - Dengarkan ulang dengan earphone. Ulangi bila ada suara bising, terpotong, atau salah angka.
-- Nama file: `<kode>_<nama>.<ekstensi>`, mis. `S1_naufal.mp4`, `D2_naufal.m4a`.
-- Kirim ke folder bersama: <mark>[tautan folder]</mark> paling lambat <mark>[jam]</mark>.
+- Nama file: `<kode>_<nama>.<ekstensi>`, mis. `S1_naufal.mp4`, `D2_naufal.mp4`.
+- Kirim ke folder bersama: https://drive.google.com/drive/folders/1JNzHMEPcSgeTXI14LQCxL34Rn2CWTDgx?usp=sharing
+- **Batas pengumpulan: 19 Desember 2026, pukul 21.00 WIB.**
 
 ## Daftar kata yang sering salah ucap
 
