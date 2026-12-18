@@ -2,7 +2,7 @@
 
 Peta resource Google Cloud yang dipakai capstone Javara. File ini diimpor ke `CLAUDE.md` setiap repo kode, jadi tulis **fakta infrastruktur yang menetap saja**, ringkas. Resource sementara (job sekali jalan, image lama, versi secret nonaktif) tidak dicatat di sini.
 
-> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **18 Des 2026** untuk service Cloud Run `javara-events-ai`, `javara-events-api`, Cloud Scheduler, dan secret Telegram, pada **16 Des 2026** untuk `javara-events-slm`, dan pada **15 Des 2026** untuk sisa Secret Manager dan Artifact Registry. Label sentimen feedback di DB production dicek lewat `GET /api/v1/feedbacks` pada **17 Des 2026**. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
+> **Snapshot, bukan sumber kebenaran.** Terakhir diverifikasi lewat `gcloud` pada **19 Des 2026** untuk Cloud Scheduler, pada **18 Des 2026** untuk service Cloud Run `javara-events-ai`, `javara-events-api`, dan secret Telegram, pada **16 Des 2026** untuk `javara-events-slm`, dan pada **15 Des 2026** untuk sisa Secret Manager dan Artifact Registry. Label sentimen feedback di DB production dicek lewat `GET /api/v1/feedbacks` pada **17 Des 2026**. Bagian lain terakhir dicek **14 Des 2026** (IAM level project tidak ikut diverifikasi ulang). Sebelum mengubah resource, cek kondisi live dengan perintah di bagian [Verifikasi kondisi live](#verifikasi-kondisi-live). Jika ada perubahan, perbarui file ini.
 >
 > **Jangan pernah menulis nilai secret di sini** (API key, password, token, isi `DATABASE_URL`). Cukup nama secret-nya.
 
@@ -36,7 +36,7 @@ Website (Firebase Hosting) ──REST /api/v1──▶ javara-events-api (Cloud 
 | AI service | `javara-events-ai` | Cloud Run `javara-events-ai` | ✅ Live (`ENVIRONMENT=staging`, revisi `00010-p7s`, image `1e45dbb` dengan teks poster Pillow, model intent & sentimen dan index RAG termuat, SLM nonaktif) | https://javara-events-ai-ks6ykc5vqa-et.a.run.app |
 | SLM (Ollama) | `javara-events-ai` (subfolder) | Cloud Run `javara-events-slm` | ⏸️ Ada, privat, tapi tidak dipanggil (terlalu lambat di CPU, lihat di bawah) | https://javara-events-slm-ks6ykc5vqa-et.a.run.app |
 | Database | `javara-events-api` | Neon PostgreSQL | ✅ Skema termigrasi lewat job migrate | — |
-| Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | ✅ 2 job dibuat 18 Des: `javara-reminder-h1` dan `javara-feedback-h1`, `0 9 * * *` Asia/Jakarta, region `asia-southeast2`. Jalan pertama 19 Des 09.00 WIB | — |
+| Scheduler H-1/H+1 | `javara-events-api` | Cloud Scheduler | ✅ 2 job dibuat 18 Des: `javara-reminder-h1` dan `javara-feedback-h1`, `0 9 * * *` Asia/Jakarta, region `asia-southeast2`. Dipicu manual 19 Des 04.45 WIB: keduanya `200` dan pesan uji sampai di Telegram. Jalan otomatis pertama 19 Des 09.00 WIB | — |
 | Bot Telegram | `javara-events-api` | Telegram Bot API → webhook `/api/v1/telegram/webhook` | ✅ Aktif sejak 17 Des: env `TELEGRAM_*` terpasang, webhook menolak request tanpa secret dengan 401 (dicek 18 Des). Registrasi webhook di sisi Telegram tidak bisa dicek tanpa token | `@javara_events_a26_bot` |
 
 Setiap service juga punya URL alias berformat `https://<service>-625892590530.asia-southeast2.run.app`. Dokumen dan konfigurasi tim memakai URL `-ks6ykc5vqa-et` di atas.
