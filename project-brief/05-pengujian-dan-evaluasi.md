@@ -34,9 +34,25 @@ Detail: README.md AI bagian Perbandingan Model (https://github.com/ASAH-A26-CS28
 
 Caption dibuat dengan Gemini `gemini-3.5-flash-lite` memakai template prompt, contoh few-shot, dan profil gaya bahasa Javara. Caption hanya diterima bila memuat judul, tanggal dan jam WIB, lokasi, dan tautan pendaftaran; jika gagal, sistem memakai template. Gambar 4:5 dan 9:16 dibuat dengan `gemini-3.1-flash-image`, dengan `gemini-2.5-flash-image` dan background bawaan sebagai cadangan. Teks event (logo, tema, judul, tanggal dan jam WIB, lokasi, kolaborator) lalu ditempel dengan Pillow di zona teks sesuai arketipe layout, bukan digambar model, sehingga tidak bisa salah eja. Judul panjang mengecil otomatis dan tidak pernah dipotong.
 
-<mark>[Rangkuman hasil rubrik (10 event × 4 kriteria × 2 penilai): rata-rata per kriteria vs ambang, catatan perbaikan, keterbatasan.]</mark>
+**Hasil evaluasi rubrik.** Generator online membuat caption dan poster 4:5 dan 9:16 untuk 10 event uji sintetis. Event dipilih agar mencakup kelima kode tema, keempat layout poster, serta lokasi Javara Store Kemang dan lokasi mitra. Semua keluaran berasal dari Gemini, tanpa fallback. Dua penilai mengisi skor 1–5 secara terpisah. Hasilnya **lulus ambang**.
 
-Detail: lembar penilaian 10 event uji (https://github.com/ASAH-A26-CS286/javara-events-ai/blob/main/eval/penilaian-event-uji.md)
+| Kriteria | Rata-rata | Ambang | Hasil |
+|---|---|---|---|
+| Ketepatan informasi | 4,95 | ≥ 4,0 | Lulus |
+| Kelengkapan informasi | 5,00 | ≥ 4,0 | Lulus |
+| Keterbacaan teks | 4,45 | ≥ 4,0 | Lulus |
+| Layout & rasio | 4,45 | ≥ 4,0 | Lulus |
+| Skor ketepatan terendah | 4 | ≥ 4 | Lulus |
+
+Catatan perbaikan dari penilai:
+
+- Background kadang tidak menggambarkan kegiatan. Event 10 (tenun ikat dan anyaman bambu) mendapat background memasak/rempah, dan Event 8 (jamuan long table) mendapat background hutan tanpa jamuan. Keduanya mendapat skor layout terendah (2 dan 3). Perbaikannya: deskripsi visual kegiatan di prompt gambar perlu dibuat lebih spesifik.
+- Pada layout botanical, teks jadwal sedikit menimpa ilustrasi. Poster story 9:16 sering menyisakan area kosong di bagian bawah.
+- Caption sekali menulis "sore ini" untuk event yang belum berlangsung (Event 3), dan ada satu typo "Dibalik" (Event 9).
+
+Keterbatasan: data event sintetis, kedua penilai berasal dari tim sendiri (bukan admin Javara), dan rata-rata layout & rasio dari salah satu penilai tepat di ambang (4,00). Ada satu selisih skor antarpenilai lebih dari 1 poin, yaitu layout & rasio Event 10 (5 vs 2).
+
+Detail: lembar penilaian & rekap 10 event uji (https://github.com/ASAH-A26-CS286/javara-events-ai/blob/main/eval/penilaian-event-uji.md)
 
 ### Fitur tambahan
 
