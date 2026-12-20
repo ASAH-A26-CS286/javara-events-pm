@@ -79,7 +79,7 @@ Bagian ini menjelaskan cara mencari event Javara Culture, bertanya lewat **Tanya
 - **Alamat situs:** https://asah-a26-cs286.web.app
 - **Biaya:** gratis, tanpa membuat akun
 - **Yang perlu disiapkan:** nama lengkap dan nomor HP atau email aktif. Akun Telegram hanya diperlukan jika ingin menerima pengingat.
-- **Bantuan di dalam aplikasi:** halaman **Bantuan** (https://asah-a26-cs286.web.app/bantuan) dan bagian **FAQ** di beranda.
+- **Bantuan di dalam aplikasi:** bagian **FAQ** di beranda (https://asah-a26-cs286.web.app/#faq).
 
 ### Ringkasan alur peserta
 
@@ -134,7 +134,7 @@ _Gambar 2. Halaman detail event dengan informasi jadwal, lokasi, kuota, dan tomb
 **Tanya Javara** adalah asisten otomatis untuk pertanyaan seputar event, cara daftar, dan Javara Store Kemang. Tidak perlu login.
 
 1. Tekan tombol chat **Tanya Javara** di pojok kanan bawah. Tombol ini ada di beranda dan halaman detail event.
-2. Pilih pertanyaan cepat (**Cara daftar?**, **Lokasi Kemang**, **Event apa yang akan datang?**), atau ketik pertanyaan sendiri lalu kirim.
+2. Pilih pertanyaan cepat (**Cara daftar?**, **Lokasi Javara Kemang?**, **Event apa yang akan datang?**), atau ketik pertanyaan sendiri lalu kirim.
 3. Jawaban diberi label **Asisten otomatis** beserta sumbernya.
 4. Tekan **Ulangi obrolan** untuk memulai percakapan baru.
 
@@ -162,7 +162,7 @@ Di halaman **Form Pendaftaran**, isi kolom berikut:
 
 1. Isi **Nama Lengkap** dan **No. HP atau Email**.
 2. **Opsional:** centang **Kirim pengingat dan permintaan feedback via Telegram** jika ingin menerima pengingat H-1 dan permintaan ulasan setelah acara.
-3. Tekan tombol kirim. Kartu di sisi form menampilkan ringkasan event dan sisa kursi.
+3. Tekan **Daftar Sekarang**. Kartu di sisi form menampilkan ringkasan event dan sisa kursi.
 
 <!-- SCREENSHOT P04 | lebar 1280 | Form pendaftaran terisi data uji (nama "Uji QA 1", email uji1@example.com), kartu centang Telegram, kartu ringkasan event -->
 ![Gambar 4. Form pendaftaran peserta](img/peserta/04-form-pendaftaran.png)
@@ -175,8 +175,8 @@ Jika pendaftaran gagal, kolom yang bermasalah ditandai merah dan layar bergulir 
 | --- | --- | --- |
 | _Nama minimal 3 karakter._ | Nama terlalu pendek | Tulis nama lengkap |
 | _Gunakan no. HP (contoh 081234567890) atau email yang valid._ | Format kontak salah | Periksa angka atau penulisan email |
-| _Kontak ini sudah terdaftar di event tersebut._ | Kontak yang sama sudah dipakai untuk event ini | Tidak perlu mendaftar ulang. Satu kontak hanya bisa mendaftar sekali per event. |
-| _Maaf, kuota event ini sudah penuh._ | Kursi habis saat form dikirim | Pilih event atau sesi lain |
+| _Kontak ini sudah terdaftar di event ini_ | Kontak yang sama sudah dipakai untuk event ini | Tidak perlu mendaftar ulang. Satu kontak hanya bisa mendaftar sekali per event. |
+| _Kuota event ini sudah penuh_ | Kursi sudah habis saat form dibuka | Pilih event atau sesi lain |
 
 ## A.5 Menyimpan kode pendaftaran
 
@@ -185,7 +185,7 @@ Setelah berhasil, muncul halaman **Pendaftaran berhasil** berisi tiket digital:
 - **Kode pendaftaran**: tekan **Salin Kode**, atau ambil tangkapan layar halaman ini.
 - **Nama Peserta**, **Jadwal**, dan **Lokasi**.
 
-Kode ini dipakai untuk check-in di lokasi.
+Kode ini adalah bukti pendaftaranmu. Saat check-in, admin mencari namamu atau kontak yang dipakai saat mendaftar.
 
 <!-- SCREENSHOT P05 | lebar 1280 | Halaman Pendaftaran berhasil: kartu tiket dengan kode, tombol Salin Kode, kartu Aktifkan pengingat Telegram -->
 ![Gambar 5. Halaman Pendaftaran berhasil](img/peserta/05-sukses.png)
@@ -215,7 +215,7 @@ _Gambar 6. Konfirmasi Telegram berhasil tertaut_
 ## A.7 Check-in di lokasi
 
 1. Datang ke lokasi sesuai jadwal.
-2. Sebutkan nama dan tunjukkan **kode pendaftaran** kepada admin.
+2. Sebutkan nama, atau no. HP/email yang dipakai saat mendaftar, kepada admin. Tunjukkan **kode pendaftaran** jika diminta sebagai bukti.
 3. Admin menandai kehadiranmu di daftar hadir.
 
 ## A.8 Memberi feedback lewat Telegram
@@ -259,7 +259,7 @@ Nama dan kontak hanya dipakai untuk pendaftaran, pengingat, dan menghubungimu te
 **Saya lupa kode pendaftaran.**
 Sebutkan nama dan kontak yang dipakai saat mendaftar kepada admin di lokasi. Admin bisa mencarinya di daftar pendaftar.
 
-FAQ yang sama tersedia di situs, bagian **FAQ** di beranda.
+Ringkasan pertanyaan umum juga tersedia di situs, bagian **FAQ** di beranda.
 
 <div style="page-break-after: always;"></div>
 
@@ -343,7 +343,9 @@ _Gambar 8. Panel Buat Event Baru dengan kolom terisi_
 - Tombol di kolom **Aksi**:
   - **Ubah** membuka form untuk mengubah detail event.
   - **Pendaftar** membuka daftar pendaftar event itu.
+  - **Feedback** membuka halaman **Feedback Event** berisi semua ulasan peserta untuk event itu.
   - **Promosi AI** membuka Generator Promosi untuk event itu.
+  - Di layar 1280 px, tombol **Pendaftar** dan **Feedback** tampil sebagai ikon saja. Arahkan kursor untuk melihat namanya.
 
 <!-- SCREENSHOT A03 | lebar 1280 | Kelola Event: 4 KPI, tab Semua/Aktif/Draft, tabel event dengan tombol Ubah/Pendaftar/Promosi AI -->
 ![Gambar 9. Halaman Kelola Event](img/admin/03-kelola-event.png)
@@ -378,8 +380,8 @@ _Gambar 10. Hasil Generator Promosi: poster 4:5 dan 9:16 serta caption Instagram
 | Membatalkan suntingan | **Reset ke draf AI** | Muncul setelah caption diubah. Mengembalikan caption ke versi terakhir yang tersimpan. |
 | Menyalin caption | **Salin Caption** | Caption masuk ke clipboard, siap ditempel di Instagram. |
 | Mengunduh poster | **Unduh 4:5 (PNG)** / **Unduh 9:16 (PNG)** | Unggah file PNG ini secara manual ke Instagram. |
-| Membuat versi baru | **Generate Ulang** | Membuat draft baru. Versi lama tetap tersimpan di riwayat draft. |
-| Gambar gagal dibuat | **Ulangi Gambar** / **Ulangi Gambar yang Gagal** | Hanya gambar yang dibuat ulang. Caption tetap tersimpan. |
+| Membuat versi baru | **Generate Ulang** | Membuat draft baru. Draft lama tetap tersimpan di sistem, tetapi panel hanya menampilkan draft terbaru. Maksimal 10 draft per event per hari. |
+| Gambar gagal dibuat | **Ulangi Gambar** / **Ulangi Gambar yang Gagal** | Hanya gambar yang dibuat ulang. Caption tetap tersimpan. Maksimal 3 kali per draft. |
 
 ## B.4 Mempublikasikan event
 
@@ -403,7 +405,7 @@ _Gambar 11. Halaman Pendaftar & Hadir_
 ### Check-in saat acara berlangsung
 
 1. Saat peserta datang, cari namanya di kolom **Cari nama, no. HP, atau email...**.
-2. Cocokkan nama dengan kode pendaftaran yang ditunjukkan peserta.
+2. Pastikan nama dan kontak di daftar sesuai dengan peserta yang datang.
 3. Tekan **Tandai Hadir**. Status berubah dari **Terdaftar** menjadi **Sudah Hadir**.
 4. Jika salah tandai, tekan **Batalkan** (di HP: **Batalkan Hadir**).
 
@@ -469,6 +471,8 @@ Tekan **Reset filter** jika data kosong, rentang tanggal tidak valid, atau ingin
 
 Arahkan kursor ke ikon info di tiap kartu untuk melihat definisinya. Di bawah persentase, kartu juga menampilkan angka aslinya, misalnya _45 dari 50 kursi terisi_. Jika pembaginya nol (belum ada target, pendaftar, atau feedback pada filter yang dipilih), kartu menampilkan tanda **–**, bukan 0%, agar tidak disalahartikan.
 
+> **Penting:** Kartu **Attendance Rate** dan **Achievement Rate** ikut menghitung event yang belum berlangsung, karena event itu sudah punya pendaftar tetapi belum ada yang hadir. Akibatnya angkanya terlihat lebih rendah. Untuk menilai event yang sudah selesai, pilih **Periode** yang sudah lewat.
+
 **No-Show Rate** tidak tampil sebagai kartu, tetapi bisa dihitung sendiri: **100% − Attendance Rate**. Contohnya, Attendance Rate 81% berarti sekitar 19% pendaftar tidak datang.
 
 <!-- SCREENSHOT A07 | lebar 1280 | Dashboard tanpa filter: filter di atas, 4 kartu metrik, grafik Target vs Pendaftar vs Hadir, Tren Bulanan, label Data synthetic terlihat -->
@@ -521,6 +525,8 @@ Sebelum mengubah vendor, materi, atau lokasi karena Positive Feedback menurun, *
 | Event tidak bisa dihapus | Event sudah punya pendaftar | Ubah status ke **Draft** |
 | Event tidak muncul di halaman peserta | Status masih **Draft** | Ubah ke **Dipublikasikan (Aktif)** |
 | _Gambar gagal dibuat_ | Layanan gambar AI sedang gagal atau kuotanya habis | Tekan **Ulangi Gambar**. Caption tidak hilang. |
+| _Batas maksimal 10 draft promosi per event per hari (WIB) telah tercapai_ | Generate sudah 10 kali hari ini untuk event itu | Sunting draft terakhir, atau coba lagi besok |
+| _Batas maksimal 3 kali percobaan ulang gambar untuk draft ini telah tercapai._ | Gambar sudah dicoba ulang 3 kali | Tekan **Generate Ulang** untuk membuat draft baru |
 | Caption gagal disalin | Browser memblokir akses clipboard | Blok teks di kolom caption lalu salin manual |
 | _Belum ada pendaftar untuk event ini_ | Event baru atau belum dipromosikan | Bagikan materi promosi. Ada tombol pintas **Buka Generator Promosi**. |
 | Dashboard kosong | Kombinasi filter tidak menyisakan data | Tekan **Reset filter** |

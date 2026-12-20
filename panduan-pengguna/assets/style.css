@@ -1,0 +1,251 @@
+/*
+  Gaya cetak Panduan Pengguna Javara Events (Pandoc + WeasyPrint).
+  Token warna dan font disalin dari javara-events-web/src/index.css agar dokumen selaras dengan aplikasi.
+*/
+
+/* ---------- Font (OFL, file statis di assets/fonts) ---------- */
+@font-face { font-family: 'Lora'; font-weight: 400; font-style: normal; src: url('fonts/Lora-Regular.ttf'); }
+@font-face { font-family: 'Lora'; font-weight: 600; font-style: normal; src: url('fonts/Lora-SemiBold.ttf'); }
+@font-face { font-family: 'Lora'; font-weight: 700; font-style: normal; src: url('fonts/Lora-Bold.ttf'); }
+@font-face { font-family: 'Lora'; font-weight: 400; font-style: italic; src: url('fonts/Lora-Italic.ttf'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400; font-style: normal; src: url('fonts/PlusJakartaSans-Regular.ttf'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 500; font-style: normal; src: url('fonts/PlusJakartaSans-Medium.ttf'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 600; font-style: normal; src: url('fonts/PlusJakartaSans-SemiBold.ttf'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 700; font-style: normal; src: url('fonts/PlusJakartaSans-Bold.ttf'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400; font-style: italic; src: url('fonts/PlusJakartaSans-Italic.ttf'); }
+
+/* ---------- Token tema Javara ---------- */
+:root {
+  --primary: #6b3e26;        /* Gula Aren */
+  --accent: #4a6132;         /* Andaliman Olive */
+  --highlight: #9e3b24;      /* Cabai Jawa & Fuli */
+  --bg-page: #fcf9f4;        /* Tepung Mocaf */
+  --bg-card: #f3e7d8;        /* Kelapa Sangrai */
+  --text: #231c18;           /* Kluwek Fermentasi */
+  --text-2: #6b5f55;
+  --on-primary: #fcf9f4;
+  --emas: #b59251;           /* dekorasi saja */
+  --success: #2e6638; --success-bg: #e8f3ea;
+  --warning: #8a5800; --warning-bg: #fef5e4;
+  --info: #28536b;    --info-bg: #e9f1f6;
+  --border: #d9cbb6;
+  --heading: 'Lora', Georgia, serif;
+  --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* ---------- Halaman ---------- */
+@page {
+  size: A4;
+  margin: 22mm 18mm 20mm 18mm;
+  background: var(--bg-page);
+  @top-left {
+    content: 'Panduan Pengguna Javara Events';
+    font: 600 7.5pt var(--sans);
+    color: var(--primary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 0.6pt solid var(--border);
+    vertical-align: bottom;
+    padding-bottom: 3mm;
+  }
+  @top-right {
+    content: string(bagian);
+    font: 500 7.5pt var(--sans);
+    color: var(--text-2);
+    border-bottom: 0.6pt solid var(--border);
+    vertical-align: bottom;
+    padding-bottom: 3mm;
+  }
+  @bottom-left {
+    content: 'Tim A26-CS286 · Asah 2026';
+    font: 400 7.5pt var(--sans);
+    color: var(--text-2);
+  }
+  @bottom-right {
+    content: counter(page);
+    font: 700 8pt var(--sans);
+    color: var(--primary);
+  }
+}
+
+@page sampul {
+  margin: 0;
+  background: var(--text);
+  @top-left { content: none; border: none; }
+  @top-right { content: none; border: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+/* ---------- Dasar ---------- */
+html { font-family: var(--sans); font-size: 9.6pt; line-height: 1.6; color: var(--text); }
+body { margin: 0; }
+p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+strong { font-weight: 700; color: var(--text); }
+em { color: var(--text-2); }
+a { color: var(--accent); text-decoration: none; }
+ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+li { margin-bottom: 1.2mm; }
+li::marker { color: var(--emas); }
+ol > li::marker { color: var(--primary); font-weight: 700; }
+li ul { list-style-type: '–  '; margin: 1mm 0 0; }
+li ul > li::marker { color: var(--emas); }
+
+/* ---------- Heading ---------- */
+h1, h2, h3, h4 { font-family: var(--heading); color: var(--primary); line-height: 1.25; break-after: avoid; }
+
+h1 {
+  string-set: bagian content();
+  font-size: 24pt;
+  font-weight: 700;
+  margin: 0 0 7mm;
+  padding-bottom: 4mm;
+  border-bottom: 2pt solid var(--emas);
+}
+h2 {
+  font-size: 15pt;
+  font-weight: 700;
+  margin: 8mm 0 3.5mm;
+  padding-left: 3mm;
+  border-left: 3pt solid var(--accent);
+}
+h3 { font-size: 11.5pt; font-weight: 600; margin: 5.5mm 0 2.5mm; color: var(--text); }
+h2 + h3 { margin-top: 3mm; }
+
+/* Heading bab di dalam isi (Pendahuluan, Daftar Isi) memakai h2 dan ikut mengisi header berjalan */
+h2#pendahuluan, h2#daftar-isi { string-set: bagian content(); }
+
+/* ---------- Sampul ---------- */
+.sampul {
+  page: sampul;
+  height: 297mm;
+  box-sizing: border-box;
+  padding: 34mm 22mm 26mm;
+  color: var(--on-primary);
+  position: relative;
+  break-after: page;
+}
+.sampul::before {
+  /* garis dekor emas, mengikuti aksen hero di web */
+  content: '';
+  position: absolute;
+  left: 22mm; right: 22mm; top: 22mm;
+  border-top: 1pt solid var(--emas);
+}
+.sampul p:has(> img.logo), .sampul p:first-child { margin-bottom: 16mm; }
+.sampul img.logo { width: 34mm; }
+.sampul h1 {
+  string-set: none;
+  font-size: 34pt;
+  line-height: 1.12;
+  color: var(--on-primary);
+  border-bottom: none;
+  margin: 0 0 5mm;
+  padding: 0;
+  max-width: 140mm;
+}
+.sampul h1 + p { font: 500 12.5pt/1.5 var(--sans); color: var(--emas); max-width: 140mm; margin-bottom: 28mm; }
+.sampul h1 + p strong { color: var(--emas); font-weight: 500; }
+.sampul table {
+  position: absolute;
+  left: 22mm; bottom: 26mm;
+  width: 166mm;
+  border: none;
+  border-top: 1pt solid var(--emas);
+  background: transparent;
+  font-size: 9.5pt;
+}
+.sampul table thead { display: none; }
+.sampul table td { border: none; padding: 2.2mm 0; color: var(--on-primary); background: transparent !important; }
+.sampul table td:first-child { width: 42mm; }
+.sampul table td strong { color: var(--emas); font-weight: 600; }
+.sampul table tr { background: transparent !important; }
+
+/* ---------- Daftar Isi ---------- */
+.daftar-isi p { margin: 5mm 0 1.5mm; }
+.daftar-isi ul { list-style: none; padding-left: 0; margin-bottom: 2mm; }
+.daftar-isi ul li { margin: 0; padding: 1.2mm 0 1.2mm 4mm; border-bottom: 0.4pt dotted var(--border); }
+a.toc { color: var(--text); display: block; }
+a.toc::after { content: leader(' ') target-counter(attr(href), page); color: var(--primary); font-weight: 600; }
+a.toc-kelompok { font-family: var(--heading); font-weight: 700; font-size: 11pt; color: var(--primary); }
+
+/* ---------- Tabel ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2mm 0 5mm;
+  font-size: 8.8pt;
+  line-height: 1.45;
+  break-inside: auto;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  text-align: left;
+  padding: 2.2mm 2.6mm;
+}
+th:first-child { border-top-left-radius: 4px; }
+th:last-child { border-top-right-radius: 4px; }
+td { padding: 2mm 2.6mm; border-bottom: 0.6pt solid var(--border); vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f8f1e8; }
+td em { color: var(--highlight); font-style: normal; font-weight: 500; }
+
+/* ---------- Kotak Catatan / Tips / Penting (warna Alert di web) ---------- */
+.kotak {
+  border-radius: 8px;
+  padding: 3mm 4mm 3mm 5mm;
+  margin: 3mm 0 5mm;
+  border-left: 3pt solid;
+  break-inside: avoid;
+}
+.kotak p:last-child { margin-bottom: 0; }
+.kotak-catatan { background: var(--info-bg); border-color: var(--info); }
+.kotak-catatan p > strong:first-child { color: var(--info); }
+.kotak-tips { background: var(--success-bg); border-color: var(--success); }
+.kotak-tips p > strong:first-child { color: var(--success); }
+.kotak-penting { background: var(--warning-bg); border-color: var(--warning); }
+.kotak-penting p > strong:first-child { color: var(--warning); }
+
+/* ---------- Gambar ---------- */
+img { max-width: 100%; }
+p:has(> img), p[align='center'] { text-align: center; margin: 4mm 0 1.5mm; break-after: avoid; }
+p > img:not(.logo) {
+  border: 0.8pt solid var(--border);
+  border-radius: 8px;
+  max-height: 120mm;
+  object-fit: contain;
+}
+.keterangan p {
+  text-align: center;
+  font-size: 8.2pt;
+  color: var(--text-2);
+  margin: 0 0 6mm;
+}
+.keterangan p::before {
+  content: '';
+  display: inline-block;
+  width: 4mm;
+  border-top: 1pt solid var(--emas);
+  vertical-align: middle;
+  margin-right: 2mm;
+}
+
+/* ---------- Blok kode (alur kerja 5 langkah) ---------- */
+pre {
+  background: var(--bg-card);
+  border: 0.6pt solid var(--border);
+  border-radius: 8px;
+  padding: 3.5mm 4.5mm;
+  font: 8.6pt/1.6 Menlo, monospace;
+  color: var(--primary);
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+code { font-family: Menlo, monospace; font-size: 0.92em; color: var(--primary); }
+pre code { font-size: inherit; }
+
+/* ---------- Bagian (h1) selalu mulai di halaman baru ---------- */
+div[style*='page-break-after'] { break-after: page; height: 0; }
