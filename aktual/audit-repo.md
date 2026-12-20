@@ -1,22 +1,21 @@
 # Laporan Kualitas Repository — Javara Events
 
-> Terakhir diperbarui: **19 Desember 2026** (uji job Telegram H-1/H+1 di live, A3). Sebelumnya 18 Desember 2026 (status Telegram, W6, dan A3 dicek ulang di live). Audit penuh: 16 Desember 2026 (H-4 sebelum tenggat 20 Desember 2026). Tanggal audit tiap repo ada di tabel *Metode*.
+> Terakhir diperbarui: **20 Desember 2026** (eskalasi Telegram ke grup admin diaktifkan, A13 selesai). Audit penuh terakhir: 19 Desember 2026 (keempat repo, H-1 sebelum tenggat); sebelumnya 16 Desember 2026.
 > Cakupan: 4 repository di org `ASAH-A26-CS286` — `web`, `api`, `ai`, `data`.
 > File ini hanya memuat kondisi terkini. Temuan yang sudah selesai dihapus, dan riwayatnya bisa dilihat di git log.
 > Laporan pendamping: [audit-readme.md](audit-readme.md) (kualitas README). README tidak dibahas di file ini.
 
 ## Metode
 
-- Yang diaudit adalah **`origin/main`** (kondisi yang akan dilihat penilai), bukan branch lokal.
-- Semua tool **benar-benar dijalankan** pada checkout bersih snapshot tersebut, bukan hanya dicek konfigurasinya.
-- Kondisi live (Cloud Run, Firebase), status PR terbuka, dan riwayat run CI di `main` dicek ulang untuk keempat repo pada 16 Des.
+- Yang diaudit adalah **`origin/main`** (kondisi yang akan dilihat penilai), bukan branch lokal. Snapshot diambil lewat `git archive origin/main`, lalu semua tool **benar-benar dijalankan** di snapshot itu dengan urutan yang sama seperti CI.
+- Kondisi live (Cloud Run, Cloud Scheduler, log, Firebase), PR terbuka, riwayat run CI di `main`, visibilitas repo, dan ruleset dicek ulang untuk keempat repo pada 19 Des.
 
-| Repo   | Commit yang diaudit                      | Tanggal audit |
-| ------ | ---------------------------------------- | ------------- |
-| `web`  | `ceab8db` (setelah PR #32)               | 16 Des        |
-| `api`  | `e9232b1` (setelah PR #29; PR #30 terbuka) | 16 Des      |
-| `ai`   | `6dd7079` (setelah PR #27)               | 16 Des        |
-| `data` | `107ac3d` (setelah PR #6 dan #7; PR #8 terbuka) | 16 Des |
+| Repo   | Commit yang diaudit             | Tanggal audit |
+| ------ | ------------------------------- | ------------- |
+| `web`  | `8f3b0f0` (setelah PR #42)      | 19 Des        |
+| `api`  | `55c7e37` (setelah PR #36)      | 19 Des        |
+| `ai`   | `1e45dbb` (setelah PR #31)      | 19 Des        |
+| `data` | `e053260` (setelah PR #10)      | 19 Des        |
 
 ---
 
@@ -26,29 +25,30 @@
 
 | Aspek                          | web                     | api                           | ai                          | data                      |
 | ------------------------------ | ----------------------- | ----------------------------- | --------------------------- | ------------------------- |
-| Formatter                      | ✅ Prettier (lolos)      | ✅ Prettier + EditorConfig (lolos) | ✅ ruff format (lolos)  | ✅ ruff format (lolos)     |
+| Formatter                      | ✅ Prettier (lolos)      | ✅ Prettier + EditorConfig (lolos) | ✅ ruff format (88 file lolos) | ✅ ruff format (22 file lolos) |
 | Linter                         | ✅ oxlint (0 error, 3 warning) | ✅ oxlint type-aware, `--deny-warnings` (0 temuan) | ✅ ruff `E,F,I,B,UP` (0 temuan) | ✅ ruff `E,F,I,B,UP` (0 temuan) |
 | Typecheck                      | ✅ `strict` (lolos)      | ✅ `strict` (lolos)            | ❌ tidak ada mypy/pyright   | ❌ (opsional)              |
-| Pre-commit hook                | ✅ husky + lint-staged + typecheck | ✅ husky + lint-staged (oxlint + prettier) + typecheck | ✅ pre-commit: ruff + detect-secrets | ✅ pre-commit: ruff + hook kebersihan file |
-| CI quality gate di PR          | ✅ format + lint + typecheck + build (hijau) | ⚠️ format + lint + typecheck + build (hijau), test belum ikut (ada di PR #30) | ✅ lint + format + pytest (hijau) | ✅ lint + format + pytest + validasi kontrak + cek reproducibility (hijau) |
-| Deploy (CD)                    | ✅ Firebase (main + preview PR), env dari Secrets | ⚠️ live = `c739c5d` (17 Des), tertinggal 1 PR (#34) dari main; manual; Telegram aktif, 2 job Cloud Scheduler dibuat 18 Des | ✅ live = `802c05c` lewat `deploy.sh`, tertelusur ke commit (main hanya lebih maju di docs/eval) | — |
-| Test otomatis                  | ❌                       | ⚠️ **124 test lolos**, belum dijalankan CI | ✅ **295 lolos, 1 skip (±9 detik)** | ✅ **30 test lolos** + validasi kontrak + re-run generator di CI |
+| Pre-commit hook                | ✅ husky + lint-staged + typecheck | ✅ husky + lint-staged + typecheck | ✅ pre-commit: ruff + detect-secrets | ✅ pre-commit: ruff + hook kebersihan file |
+| CI quality gate di PR          | ✅ format + lint + typecheck + build | ✅ format + lint + typecheck + **test** + build | ✅ lint + format + pytest | ✅ lint + format + pytest + validasi kontrak + cek reproducibility |
+| Run CI di `main` sejak 16 Des  | ✅ semua hijau           | ✅ semua hijau (1 dibatalkan `concurrency`) | ✅ semua hijau | ✅ semua hijau |
+| Deploy (CD)                    | ✅ Firebase otomatis, live = `main` | ✅ live = `main` (`55c7e37`) lewat `deploy.sh`, manual tapi tertelusur | ✅ live = `main` (`1e45dbb`) lewat `deploy.sh` | — |
+| Test otomatis                  | ❌                       | ✅ **135 test** (129 jalan di CI, 6 butuh Postgres) | ✅ **346 lolos, 1 skip (±13 detik)** | ✅ **30 test lolos** + validasi kontrak + re-run generator |
 | Secret hygiene                 | ✅                       | ✅                             | ✅ terbaik (detect-secrets, `SecretStr`) | ✅            |
-| Validasi env saat startup      | ⚠️ env kosong tetap jatuh ke dummy | ⚠️ hanya `JWT_SECRET` yang fail-fast | ✅ pydantic-settings wajib   | —                         |
-| Lockfile & pin versi runtime   | ✅ lock + `.nvmrc` (24) + `engines`, dipakai CI dan Firebase | ✅ lock + `engines: node >=24` + CI/Docker Node 24 | ✅ `uv.lock` + `.python-version` | ✅ pin `==` + `.python-version` (3.12), dipakai CI |
-| Konvensi commit                | ✅ Conventional (sejak awal Des) | ✅ Conventional + nomor WBS    | ✅ Conventional              | ✅ Conventional + nomor WBS |
+| Validasi env saat startup      | ⚠️ env kosong jatuh ke dummy | ⚠️ hanya `JWT_SECRET` yang fail-fast | ✅ pydantic-settings wajib   | —                         |
+| Lockfile & pin versi runtime   | ✅ lock + `.nvmrc` (24) | ✅ lock + `engines: node >=24` | ✅ `uv.lock` + `.python-version` | ✅ pin `==` + `.python-version` (3.12) |
+| Konvensi commit                | ✅ Conventional          | ✅ Conventional               | ✅ Conventional              | ✅ Conventional             |
 
 **Kesimpulan singkat**
 
-- **Kemajuan besar sejak 15 Des: tumpukan PR sudah bersih.** `ai` #18–#27 dan `data` #5–#7 sudah masuk `main`, dan **semua run CI di `main` keempat repo sejak 14 Des hijau** (satu run `ai` dibatalkan oleh `concurrency`, itu normal). `data` sekarang punya formatter, linter, pre-commit, test, dan CI. **Gap CI quality gate tinggal satu: test `api` (A1), yang sudah disiapkan di PR #30.**
-- **Risiko terbesar sekarang (H-2) ada di versi live, bukan di repo.** Update 18 Des: `api` live sudah `c739c5d` (paginasi dan filter kehadiran ikut live), bot Telegram aktif, dan tautan bot di situs sudah benar. Job Cloud Scheduler `reminder-h1` dan `feedback-h1` dibuat 18 Des (09.00 WIB harian). Update 19 Des: kedua job dipicu manual (`gcloud scheduler jobs run`) dengan 2 event uji "[UJI]" (20 Des dan 18 Des), dan pesan pengingat H-1 serta permintaan ulasan H+1 terbukti sampai di Telegram. Sisa: fix filter tema dashboard (#34) belum live, balasan ulasan → dashboard belum dicek, dan jalan otomatis pertama (19 Des 09.00 WIB) belum dicek tidak mengirim ulang.
-- **`ai`** sekarang yang paling siap demo: versi live **tertelusur ke commit** (`/health` melaporkan `revision` dan `commit: 802c05c`), dan model intent, sentimen, serta indeks RAG semuanya `true`. Uji chat lewat `api` live: pertanyaan tentang Javara dijawab dari RAG.
-- **`web`** tidak berubah dari sisi tooling. Sisa temuan: belum ada test dan error boundary (W4), dan sisa fallback nama bot lama di kode (W6, prioritas rendah).
-- **`api` PR #30** (test di CI, nama bot, bersihkan folder skill agen) sudah **approved** dan bisa di-merge, tapi CI-nya terakhir jalan pada base lama (sebelum #28 dan #29, saat test masih 90). Sesuai pelajaran 5 Des: **update ke main dan tunggu CI hijau lagi sebelum merge**, supaya langkah `npm test` baru teruji terhadap 124 test.
-- Pre-commit hook bisa dilewati (`--no-verify`, atau anggota yang belum `npm install`/`pre-commit install`), dan **branch protection masih belum dipasang di keempat repo** (dicek 16 Des: `Branch not protected`). CI tetap satu-satunya penjaga yang pasti, jadi kesepakatan tim tetap berlaku: **jangan merge PR yang CI-nya merah, dan jangan push langsung ke main.**
+- **Semua kode sudah di `main`, dan versi live sama dengan `main` di ketiga layanan.** `web` (Firebase) di-deploy otomatis dari `8f3b0f0`. `api` live `55c7e37` dan `ai` live `1e45dbb`, keduanya lewat `deploy.sh` yang hanya mau jalan dari `main` dengan CI hijau. Gap "live tertinggal dari main" (A3, I6) sudah tertutup.
+- **Gap CI quality gate sudah tidak ada.** `api` sekarang menjalankan `npm test` di CI (PR #30). Tinggal `web` yang belum punya test sama sekali (W4).
+- **Alur Telegram terbukti end-to-end di produksi.** Jalan otomatis pertama Cloud Scheduler (19 Des 09.00 WIB) membalas `200` untuk kedua job tanpa log gagal kirim. Balasan ulasan lewat Telegram sampai ke klasifikasi sentimen (webhook `200` → `/predict-sentiment` `200`, 19 Des 04.49 WIB). Login admin di produksi juga berfungsi (35 respons `200` sejak 15 Des).
+- **Risiko terbesar sekarang ada di isi database produksi, bukan di kode (A11).** Sejak PR #36, event mendatang tampil paling atas di halaman peserta. Tiga event teratas di situs live sekarang adalah event uji: dua event "[UJI]" dan satu event berjudul "Kelas MgB : Makan Geratis Baik". **Rapikan sebelum demo.**
+- **8 PR sejak 16 Des di-merge tanpa approval**, termasuk 2 fitur (`web` #41, `api` #36). CI hijau di semuanya, jadi risikonya kecil. Untuk sisa waktu, minta satu review untuk perubahan kode.
+- Branch protection belum aktif. Ruleset `main` sudah ada di keempat repo, tapi statusnya `disabled`. CI tetap satu-satunya penjaga, jadi kesepakatan tim tetap berlaku: **jangan merge PR yang CI-nya merah, dan jangan push langsung ke main.**
 
 > Catatan: keempat repo **public** sejak 14 Des (disengaja, agar penilai bisa membuka repo).
-> Riwayat git keempat repo (semua branch) dipindai ulang pada 16 Des untuk pola Google API key, private key, token bot Telegram, dan URL Neon berpassword: **0 temuan**. Tidak ada `.env` yang ter-track.
+> Commit di semua branch keempat repo sejak 15 Des dipindai untuk pola Google API key, private key, token bot Telegram, URL Neon berpassword, token Anthropic, dan token GitHub: **0 temuan**. Riwayat penuh dipindai 16 Des (0 temuan). Tidak ada `.env` yang ter-track.
 
 ---
 
@@ -56,115 +56,115 @@
 
 ### 1. `javara-events-web` (React 19 + Vite 8 + TS)
 
-> Hasil di checkout bersih `ceab8db` (Node 24): `format:check` ✅ · `lint` ✅ (0 error, 3 warning) · `typecheck` ✅ · `build` ✅ · `npm audit --omit=dev` ✅ 0 kerentanan. Run CI dan Firebase di main ✅ (PR #30 dan #32, 15 Des).
-> Live (`asah-a26-cs286.web.app`, dicek 16 Des): bundle memanggil `javara-events-api-…asia-southeast2.run.app`. Dicek ulang 18 Des: bundle sudah memuat `javara_events_a26_bot`, bukan `JavaraEventBot`.
+> Hasil di snapshot `8f3b0f0` (Node 24): `format:check` ✅ · `lint` ✅ (0 error, 3 warning) · `typecheck` ✅ · `build` ✅ · `npm audit --omit=dev` ✅ 0 kerentanan. Run CI dan deploy Firebase di main ✅ (PR #33–#42).
+> Live (`asah-a26-cs286.web.app`, dicek 19 Des): sudah memuat halaman feedback per event (PR #41). Bundle memanggil `javara-events-api-625892590530.asia-southeast2.run.app` (URL alias service yang sama) dan memuat `javara_events_a26_bot`.
 
 **Yang sudah baik**
 
 - Prettier + `prettier-plugin-tailwindcss`. `format:check` lolos.
-- oxlint (plugin react, typescript, oxc) dengan `rules-of-hooks: error`. Hasilnya **0 error, 3 warning** (sama seperti 15 Des):
+- oxlint (plugin react, typescript, oxc) dengan `rules-of-hooks: error`. Hasilnya **0 error, 3 warning** (sama seperti 16 Des):
   - `react(set-state-in-effect)` di `src/components/Layout.tsx:44`
   - `react(only-export-components)` di `src/lib/auth.tsx:24` dan `:89` (hanya berpengaruh ke fast refresh)
 - TypeScript `strict`, `noUnusedLocals`, `noUnusedParameters`. `tsc -b` lolos.
 - Pre-commit menjalankan `lint-staged` (oxlint --fix + prettier), lalu `typecheck`.
 - **CI quality gate** (`.github/workflows/ci.yml`): format → lint → typecheck → build, di setiap PR dan push ke main. Memakai `concurrency` cancel, `permissions: contents: read`, timeout 10 menit, `HUSKY: 0`, dan sengaja tanpa secret.
-- **Versi Node di-pin**: `.nvmrc` (24) dipakai `setup-node` di CI dan kedua workflow Firebase (plus cache npm).
-- CD ke Firebase Hosting: deploy otomatis saat merge ke main, plus preview channel di setiap PR. Build produksi memakai `VITE_API_URL` dan `VITE_USE_DUMMY` dari Secrets repo.
-- **Paginasi yang tahan versi** (PR #28): `src/lib/kontrak.ts` membaca `data.items` + `pagination.total_pages` dari BE, dan respons lama berupa array tetap terbaca sebagai satu halaman. Karena itu web live tetap berfungsi walaupun `api` live belum punya paginasi (A3).
+- CD ke Firebase Hosting: deploy otomatis saat merge ke main, plus preview channel di setiap PR. Build produksi membaca `VITE_API_URL` dan `VITE_USE_DUMMY` dari Secrets, dan `VITE_TELEGRAM_BOT` dari Variables repo.
+- **Agregasi feedback dashboard dipindah ke server** (PR #40): dashboard tidak lagi mengambil semua feedback ke browser. Daftar event dan pendaftar masih diambil semua halaman lalu dipaginasi di klien (`ambilSemuaHalaman()`), dan itu cukup untuk ±320 event.
 - Code splitting per rute, `lenis`/`axios` di-lazy-load, dan hero AVIF untuk mobile.
-- Semua perubahan lewat PR (#6–#32) dengan Conventional Commits, dan CI hijau sebelum merge.
-- `.env` dan folder skill agen (`.agents/`, `.claude/`) di-ignore, `.env.example` ada.
+- Semua perubahan lewat PR (#6–#42) dengan Conventional Commits.
+- `.env` dan folder skill agen di-ignore, `.env.example` ada.
 
 **Masalah**
 
 | # | Temuan | Dampak |
 | - | ------ | ------ |
-| W6 | **Fallback nama bot lama masih di kode.** Situs live sudah benar (`javara_events_a26_bot`, dicek 18 Des) karena Variable `VITE_TELEGRAM_BOT` terpasang. Fallback `JavaraEventBot` masih ada di `src/lib/chat.ts:23`, `src/pages/Sukses.tsx:24`, `src/pages/EventList.tsx:38`, dan `src/lib/registrasi.ts:51` (mode dummy). | Hanya berdampak bila Variable terhapus. Ganti fallback ke `javara_events_a26_bot` bila sempat. |
-| W4 | Belum ada test dan belum ada React Error Boundary. Router memakai `<BrowserRouter>` + `lazy()`, jadi `errorElement` tidak tersedia dan perlu komponen error boundary sendiri di sekitar `<Suspense>`. | Satu error render membuat seluruh halaman blank. Tab yang dibuka sebelum deploy baru juga bisa blank saat gagal memuat chunk lama. Relevan untuk SQ-FS-10. |
-| W7 | Default kode masih `VITE_USE_DUMMY !== 'false'` (8 file), jadi env yang kosong atau salah ketik diam-diam menyalakan dummy. | Risiko kecil selama Secret `VITE_USE_DUMMY` tidak diubah atau dihapus. Cukup diketahui saja. |
+| W4 | Belum ada test dan belum ada React Error Boundary. Router memakai `<BrowserRouter>` + `lazy()`, jadi `errorElement` tidak tersedia dan perlu komponen error boundary sendiri di sekitar `<Suspense>`. | Satu error render membuat seluruh halaman blank. Tab yang dibuka sebelum deploy baru juga bisa blank saat gagal memuat chunk lama. Uji manual dicatat di spreadsheet (lihat audit-readme). |
+| W6 | **Fallback nama bot lama masih di kode.** Situs live benar karena Variable `VITE_TELEGRAM_BOT` terpasang. Fallback `JavaraEventBot` masih ada di `src/lib/chat.ts:23`, `src/pages/Sukses.tsx:24`, `src/pages/EventList.tsx:38`, dan `src/lib/registrasi.ts:51` (mode dummy). | Hanya berdampak bila Variable terhapus. Prioritas rendah. |
+| W7 | Default kode masih `VITE_USE_DUMMY !== 'false'` (8 file), jadi env yang kosong atau salah ketik diam-diam menyalakan dummy. | Risiko kecil selama Secret `VITE_USE_DUMMY` tidak diubah atau dihapus. Cukup diketahui. |
 
-### 2. `javara-events-api` (Express 5 + Prisma 7 + Joi + TS 7)
+### 2. `javara-events-api` (Express 5 + Prisma 7 + Joi + TS)
 
-> Hasil di checkout bersih `e9232b1`: `format:check` ✅ · `lint` ✅ (0 temuan) · `typecheck` ✅ · `build` ✅ · `npm test` ✅ **124 lolos** (45 suite, 11 file, ±4 detik, env dari `.env.example` dengan Postgres lokal aktif). Dengan env CI saja (tanpa database): 118 lolos, 6 di-skip. Run CI di main sejak 14 Des ✅ 3/3.
-> Live di Cloud Run (dicek 18 Des): revisi `javara-events-api-00005-h7w` (17 Des, image `c739c5d` = PR #33), dengan env `TELEGRAM_*`. **Main 1 PR lebih maju** (#34 filter tema dashboard).
-> Uji live: `/health`, `/docs/` 200 · `GET /events?page=1&limit=2` mengembalikan **320 event tanpa paginasi** (versi lama) · `POST /chat` 200 (±1,5 detik, lewat `ai`, route `rag`) · `POST /telegram/webhook` 503 (16 Des), **401 tanpa secret** (18 Des, artinya Telegram sudah dikonfigurasi).
+> Hasil di snapshot `55c7e37` (Node 24, urutan CI: `prisma generate` dulu): `format:check` ✅ · `lint` ✅ (0 temuan) · `typecheck` ✅ · `build` ✅ · `npm test` ✅ **135 lolos** (48 suite, 12 file, ±4 detik) dengan Postgres lokal. Dengan env CI saja (tanpa database): **129 lolos, 6 di-skip**, sama dengan yang dijalankan CI. Run CI di main sejak 16 Des ✅ 4 sukses, 1 dibatalkan `concurrency`.
+> Live di Cloud Run (dicek 20 Des): revisi `javara-events-api-00007-4qg` (image `55c7e37` = **main**, sama dengan deploy 19 Des 05.52 WIB), env `TELEGRAM_*` lengkap termasuk grup admin.
+> Uji live: `/health` dan `/docs/` 200 · `GET /events?page=1&limit=3` berpaginasi (324 event, event mendatang di depan) · `POST /telegram/webhook` tanpa secret 401 · `GET /dashboard/summary` tanpa token 401.
 
 **Yang sudah baik**
 
 - Prettier + `.editorconfig`. `format:check` lolos.
-- **oxlint type-aware** (`oxlint-tsgolint`) dengan kategori `correctness: error`, plugin `typescript, node, promise, import, unicorn`, plus `no-floating-promises` dan `no-misused-promises`. Dijalankan dengan `--deny-warnings`, hasilnya **0 temuan**.
-- `tsconfig.typecheck.json` ikut mengecek `prisma/*.ts` dan `prisma.config.ts`. Typecheck lolos, dan tidak ada `any` di `src/` (±8.750 baris).
-- **Test `node:test` + `tsx`**: naik dari 84 menjadi **124 test** di 11 file (tambahan: paginasi, daftar pendaftar + filter kehadiran, sinkronisasi seed). Script `npm test` sudah ada di main (PR #27). 118 di antaranya unit test dengan dependensi luar (Prisma, AI, GCS, Telegram) diganti fake. **6 test integrasi** di `tests/registration-list.test.ts` (#29) memakai Postgres sungguhan dan otomatis di-skip bila database tidak tersedia.
-- Pengamanan di kode: rate limit di login, chat web, chat Telegram, generate AI, dan generate promo; webhook Telegram dan endpoint job *fail-closed* jika secret kosong; `JWT_SECRET` wajib saat startup; validasi `session_id` chat harus UUID v4.
-- Pre-commit: lint-staged (oxlint `--fix` + prettier), lalu typecheck.
-- **CI quality gate** (`.github/workflows/ci.yml`): format → lint → typecheck → build, Node 24 + cache npm, `concurrency` cancel, `permissions: contents: read`, timeout 10 menit.
+- **oxlint type-aware** (`oxlint-tsgolint`) dengan kategori `correctness: error`, plugin `typescript, node, promise, import, unicorn`, plus `no-floating-promises` dan `no-misused-promises`. Dijalankan dengan `--deny-warnings`, hasilnya **0 temuan**. Catatan: lint dan typecheck butuh `prisma generate` lebih dulu (CI sudah melakukannya). Tanpa langkah itu, muncul error tipe `Prisma` palsu.
+- `tsconfig.typecheck.json` ikut mengecek `prisma/*.ts` dan `prisma.config.ts`.
+- **Test `node:test` + `tsx`: 135 test** di 12 file. Tambahan sejak 16 Des: urutan daftar event (`event-list-ordering`), filter dashboard + jumlah feedback per event, dan filter tema persis. 129 di antaranya unit test dengan dependensi luar (Prisma, AI, GCS, Telegram) diganti fake. **6 test integrasi** di `tests/registration-list.test.ts` memakai Postgres sungguhan dan otomatis di-skip bila database tidak tersedia.
+- **CI quality gate** (`.github/workflows/ci.yml`): `prisma generate` → format → lint → typecheck → **test** → build, Node 24 + cache npm, `concurrency` cancel, `permissions: contents: read`, timeout 10 menit.
+- **Deploy tertelusur** (PR #35): `deploy.sh` hanya mau jalan dari `origin/main` yang bersih dan CI-nya hijau, meng-upload `git archive HEAD`, men-tag image API dan migrate dengan SHA, menjalankan job migrate, lalu mengganti **hanya image** service (env, secret, SA, dan resource tetap). Di akhir ada smoke test `/health` + `/events` dan perintah rollback. Deploy 19 Des memakai skrip ini.
+- Pengamanan di kode: rate limit di login, chat web, chat Telegram, generate AI, dan generate promo; webhook Telegram dan endpoint job *fail-closed* jika secret kosong; `JWT_SECRET` wajib saat startup; validasi `session_id` chat harus UUID v4; pendaftaran ke event yang bukan `published` ditolak (`EVENT_NOT_OPEN`).
+- Job H-1/H+1 idempoten: peserta yang sudah dikirimi ditandai `remindedAt` / `feedbackRequestedAt`, jadi jalan ulang tidak mengirim dua kali.
 - Arsitektur berlapis (routes → controllers → services → validators), katalog `AppError`, dan global error handler.
-- **Dockerfile multi-stage** (target `runtime` + `migrate`, `USER node`, `--omit=dev`), `.dockerignore` ketat, dan `cloudbuild.yaml` men-tag image dengan SHA commit. Panduan deploy sekarang ada di `docs/deployment.md` (PR #27).
+- **Dockerfile multi-stage** (target `runtime` + `migrate`, `USER node`, `--omit=dev`), `.dockerignore` ketat, dan panduan operasional di `docs/deployment.md`.
 - Graceful shutdown untuk SIGTERM Cloud Run, Swagger UI + OpenAPI 3 di `/api/v1/docs`, migrasi Prisma ter-commit, `docker-compose.yml` untuk Postgres lokal.
-- Semua perubahan lewat PR dengan Conventional Commits + nomor WBS, dan CI hijau sebelum merge.
+- Folder skill agen sudah tidak ter-commit, dan `.env.example` sudah memakai `javara_events_a26_bot`.
 
 **Masalah**
 
 | # | Temuan | Dampak |
 | - | ------ | ------ |
-| A3 | **Live hampir menyusul main (dicek 18 Des).** Sudah beres: live `c739c5d` memuat paginasi dan filter kehadiran, env `TELEGRAM_*` terpasang, bot aktif, dan 2 job Cloud Scheduler (`javara-reminder-h1`, `javara-feedback-h1`, 09.00 WIB) dibuat 18 Des. Update 19 Des: kedua job terbukti mengirim pesan (dipicu manual, event uji "[UJI]"); job H+1 sempat `0` terkirim karena pendaftar uji belum di-check-in hadir. Sisa: (1) cek jalan otomatis 19 Des 09.00 WIB tidak mengirim ulang, dan balasan ulasan masuk dashboard dengan label sentimen; setelah itu ubah 2 event "[UJI]" ke `completed`. (2) PR #34 (filter tema dashboard) belum live. (3) Belum terbukti ada akun admin di Neon. (4) Deploy masih manual. | Setelah 19 Des 09.00 WIB, cek `gcloud scheduler jobs describe` (status percobaan terakhir) dan log Cloud Run `[Jobs:`. Deploy ulang dari main untuk #34, dan kirim **semua** env/secret karena `--set-env-vars`/`--set-secrets` mengganti seluruh daftar. |
-| A1 | **Test belum jadi bukti otomatis.** Script `npm test` sudah ada di main, tapi `ci.yml` belum menjalankannya. **Perbaikan sudah siap di PR #30** (`npm test` dengan `JWT_SECRET: ci-only` + badge CI), approved dan bisa di-merge. | Lihat A10 sebelum merge. Setelah masuk, badge CI hijau membuktikan 118 test. 6 test integrasi tetap di-skip karena CI belum punya service Postgres (dicek 16 Des pada hasil gabungan PR #30 + main). Jika ingin ke-124 test ikut CI, tambahkan `services: postgres` + `prisma migrate deploy` di `ci.yml` (opsional). |
-| A10 | **PR #30 hijau di base lama.** CI PR #30 terakhir jalan 15 Des 08:36 (commit `010b51e`), sebelum #28 dan #29 masuk. Deskripsi PR juga masih menulis "90/90 tests pass", padahal main sekarang 124 test. | Klik *Update branch* (atau rebase ke main), tunggu CI hijau lagi (langkah `npm test` baru akan menjalankan 124 test: 118 lolos, 6 di-skip tanpa database), perbarui angka di deskripsi/README, baru merge. |
-| A5 | Folder skill agen (`.agents/`, `.claude/`, `.cursor/`, `.devin/`, 8 file) masih ter-commit di main. | Ditutup oleh PR #30. |
-| A9 | `.env.example` masih memakai `TELEGRAM_BOT_USERNAME="javara_events_bot"`, begitu juga contoh deep-link di `src/docs/openapi.ts:436` dan fallback di `tests/registration-telegram.test.ts:6`. Bot yang benar `javara_events_a26_bot` (README dan `docs/` sudah benar). | Ditutup oleh PR #30 untuk `.env.example` dan OpenAPI. Fallback di test tidak berdampak ke perilaku. |
-| A2 | **Validasi env baru sebagian.** `JWT_SECRET` fail-fast, tapi `DATABASE_URL`, `AI_INTERNAL_API_KEY`, `GCS_BUCKET`, `TELEGRAM_*`, dan `INTERNAL_JOB_KEY` masih jatuh ke `""` tanpa peringatan saat startup. | Deploy dengan env kurang baru ketahuan saat fitur dipakai (contoh: Telegram di A3). Untuk tenggat ini cukup pakai checklist env di `docs/deployment.md`. Branch lama `feat/env-validation` bisa ditutup. |
-| A4 | `cors()` masih membuka semua origin, dan belum ada `helmet`. | Masih wajar untuk capstone, tapi sebaiknya origin dibatasi ke domain Firebase sebelum demo. |
-| A7 | `npm audit --omit=dev` (16 Des): masih 4 kerentanan (1 critical `cross-spawn`, 3 high `effect`), semuanya **transitif dari Prisma CLI**. `cross-spawn` hanya berdampak di Windows, `effect` adalah ReDoS di fitur yang tidak dipakai runtime API. | Risiko nyata rendah. `npm audit fix --force` akan downgrade ke Prisma 6, jadi **jangan dijalankan**. |
-| A8 | Swagger UI di `/api/v1/docs` aktif di produksi (berbeda dengan `ai` yang mematikan `/docs` di produksi). | Berguna saat demo ke penilai. Cukup diketahui. |
+| A11 | **Event uji tampil paling atas di halaman peserta (dicek 19 Des).** Sejak PR #36 event mendatang diurutkan lebih dulu. Urutan 1–3 di `GET /events?status=published` sekarang: "[UJI] Pengingat H-1 Telegram" (20 Des), **"Kelas MgB : Makan Geratis Baik"** (30 Des, deskripsi "MgB eNaK paK AmiN maU 99", dibuat 16 Des, `is_synthetic: false`), dan "[UJI] Feedback H+1 Telegram" (18 Des). Ketiganya berstatus `published`. Ada juga draft "Makrab" (16 Des). | Penilai yang membuka situs langsung melihat event uji dan event candaan. **Sebelum demo:** lewat panel admin, ubah status ketiganya (mis. ke `cancelled` atau `completed`), atau hapus bila belum ada pendaftar. Situs hanya menampilkan `published`. |
+| A12 | `GET /events` tanpa token juga mengembalikan event `draft` bila parameter `status` tidak dikirim (filter status opsional untuk semua pemanggil). Situs aman karena selalu mengirim `status=published`, dan pendaftaran ke draft ditolak. | Hanya judul dan detail draft yang bisa terbaca lewat API. Kontrak menulis "Publik / Admin" tanpa rincian. Cukup diketahui, atau batasi ke `published` bila tidak ada token. |
+| A2 | **Validasi env baru sebagian.** `JWT_SECRET` fail-fast, tapi `DATABASE_URL`, `AI_INTERNAL_API_KEY`, `GCS_BUCKET`, `TELEGRAM_*`, dan `INTERNAL_JOB_KEY` masih jatuh ke `""` tanpa peringatan saat startup. | Risikonya turun karena `deploy.sh` tidak mengubah env. Tetap relevan saat membuat service dari nol. |
+| A4 | `cors()` masih membuka semua origin, dan belum ada `helmet`. | Masih wajar untuk capstone. Cukup diketahui. |
+| A7 | `npm audit --omit=dev` (19 Des): masih 4 kerentanan (1 critical `cross-spawn`, 3 high `effect`), semuanya **transitif dari Prisma CLI**. `cross-spawn` hanya berdampak di Windows, `effect` adalah ReDoS di fitur yang tidak dipakai runtime API. | Risiko nyata rendah. `npm audit fix --force` akan downgrade ke Prisma 6, jadi **jangan dijalankan**. |
+| A8 | Swagger UI di `/api/v1/docs` aktif di produksi. | Berguna saat demo ke penilai. Cukup diketahui. |
 
 ### 3. `javara-events-ai` (FastAPI + Gemini + ChromaDB, Python 3.12, uv)
 
-> Hasil di checkout bersih `6dd7079`: `ruff check` ✅ (0 temuan) · `ruff format --check` ✅ (87 file) · `pytest` ✅ **295 passed, 1 skipped** (±9 detik; yang di-skip adalah uji paritas 150 sampel yang butuh `INTENT_TEST_CSV`) · `detect-secrets` ✅ 0 temuan baru terhadap baseline. Run CI di main sejak 14 Des ✅ 9 sukses, 1 dibatalkan `concurrency`.
-> Live (dicek 16 Des): revisi `javara-events-ai-00007-gh6` (15 Des), `/health` melaporkan `commit: 802c05c` dan `models_loaded` **intent, sentiment, rag_index semuanya `true`**.
+> Hasil di snapshot `1e45dbb`: `ruff check` ✅ (0 temuan) · `ruff format --check` ✅ (88 file) · `pytest` ✅ **346 passed, 1 skipped** (±13 detik, 21 file; yang di-skip adalah uji paritas 150 sampel yang butuh `INTENT_TEST_CSV`). Run CI di main sejak 16 Des ✅ 3/3.
+> Live (dicek 19 Des): revisi `javara-events-ai-00010-p7s` (18 Des), `/health` melaporkan `commit: 1e45dbb` (= **main**) dan `models_loaded` **intent, sentiment, rag_index semuanya `true`**. `/docs` 200.
 
 **Yang sudah baik**
 
-- **Semua PR model sudah di `main`**: model intent `tfidf-logreg-v1` (#18), routing `/chat` dengan model intent (#19), sentimen `tfidf-logreg-sentiment-v1` (#20), knowledge base format `javara-events-data` (#23), pipeline training intent + sentimen dengan perbandingan model dan catatan provenance dataset (#24), dan cek pertanyaan di luar cakupan untuk `/chat` (#26). Ini butir *Main Quest* AE yang sekarang terlihat oleh penilai.
-- **Deploy tertelusur** (PR #22): `deploy.sh` hanya mau jalan dari `origin/main` yang bersih dan CI-nya hijau, meng-upload lewat `git archive` (tanpa file yang tidak di-track), men-tag image dengan SHA, lalu memastikan `/health` melaporkan commit yang sama. Indeks RAG dibangun di dalam image saat build (PR #25), jadi `rag/chroma/` tidak perlu di-commit.
+- **Live sama dengan main dan tertelusur.** `deploy.sh` hanya mau jalan dari `origin/main` yang bersih dan CI-nya hijau, meng-upload lewat `git archive`, men-tag image dengan SHA, lalu memastikan `/health` melaporkan commit yang sama. Indeks RAG dibangun di dalam image saat build.
+- **Tambahan sejak 16 Des:** confusion matrix dan skor per kelas model intent direkam di `metadata.json` dan `docs/intent-model.md` (PR #30), dan teks event ditempel ke poster dengan Pillow (PR #31). Test naik dari 295 ke 346.
 - **CI quality gate**: `uv sync --frozen` → `ruff check` → `ruff format --check` → `pytest`, dengan `permissions: contents: read`, `timeout-minutes: 10`, dan `concurrency` cancel.
 - ruff dengan rule `E, F, I, B, UP`. `E501` diabaikan dengan alasan tertulis di `pyproject.toml`.
-- **`pytest`: 295 test**, bisa jalan tanpa `.env` maupun API key asli (provider Gemini dan SLM diganti fake). `tests/test_openapi.py` menjaga contoh di skema OpenAPI tetap valid.
+- `pytest` bisa jalan tanpa `.env` maupun API key asli (provider Gemini, SLM, dan compositor diganti fake). `tests/test_image_compose.py` menjalankan compositor asli.
 - Pre-commit menjalankan ruff + ruff-format + **detect-secrets** dengan baseline (satu-satunya repo dengan secret scanning).
 - Config memakai `pydantic-settings` dengan `SecretStr` wajib (fail-fast), dan verifikasi API key memakai `hmac.compare_digest`.
 - Error envelope standar sesuai kontrak, request logging middleware, dan `/docs` dimatikan saat `ENVIRONMENT=production`.
 - **Dockerfile**: `uv` di-pin, user non-root, `uv sync --frozen --no-dev`, layer dependency dipisah dari kode.
-- Uji live lewat `api` (16 Des): pertanyaan "Javara itu apa?" dan "Di mana alamat Javara Store?" dijawab dari RAG dengan isi yang benar, dan pertanyaan cara daftar dijawab dari template.
 
 **Masalah**
 
 | # | Temuan | Dampak |
 | - | ------ | ------ |
-| I6 | **Live 2 PR di belakang main**: #26 (skrip eval di luar cakupan) dan #27 (deskripsi skema OpenAPI). Perubahan di `app/` hanya teks dokumentasi skema, bukan logika. | Tidak berdampak ke demo. Jalankan `deploy.sh` sekali lagi sebelum demo supaya `/health` menunjuk ke commit `main` terbaru. |
-| I7 | Tiga PR terakhir (#25–#27, 15 Des) di-merge tanpa approval. PR sebelumnya (#18–#24) semua di-review. | CI tetap hijau, jadi risikonya kecil. Untuk sisa waktu, usahakan tetap minta satu review, terutama untuk perubahan di `app/`. |
+| I8 | 3 PR terbuka dengan CI hijau, belum di-review: **#32** (lembar skor 10 event uji, 18 Des), **#33** (skor draft pada event yang mencakup semua tema dan layout, 19 Des), dan **#29** (model `nuansa-base` QUInt8 + Rust sidecar, 16 Des). | #32/#33 berisi skor evaluasi draft promosi yang masih kosong di README (I10 di audit-readme). Pilih salah satu, merge, lalu tutup yang lain. #29 menambah model transformer dan sidecar, terlalu berisiko di H-1. Biarkan terbuka sebagai rencana lanjutan, atau tutup dengan catatan. |
 | I4 | Tidak ada type checker (mypy/pyright/ty), padahal kode sudah penuh type hint. | Opsional. Pydantic sudah menutup validasi di boundary. |
 
 ### 4. `javara-events-data` (skrip Python + CSV sintetis)
 
-> Hasil di checkout bersih `107ac3d` (Python 3.12, dependensi dari `requirements*.txt`): `ruff check` ✅ (0 temuan) · `ruff format --check` ✅ (21 file) · `pytest` ✅ **30 passed** (±7 detik) · `validate_data_contract.py` ✅ 0 pelanggaran (320 event, 11.042 pendaftaran, 10.664 kehadiran, 5.162 feedback) · re-run 5 generator ✅ dan **`git diff -- data/` kosong** (identik dengan yang di-commit). Run CI di main ✅ 2/2.
+> Hasil di snapshot `e053260` (Python 3.12, dependensi dari `requirements*.txt`): `ruff check` ✅ (0 temuan) · `ruff format --check` ✅ (22 file) · `pytest` ✅ **30 passed** (±6 detik) · `validate_data_contract.py` ✅ 0 pelanggaran (320 event, 11.042 pendaftaran, 10.664 kehadiran, 5.162 feedback) · re-run 5 generator ✅ dan isi `data/` **identik** dengan yang di-commit. Run CI di main sejak 16 Des ✅ 3/3.
 
-**Kondisi main:** sejak audit sebelumnya masuk PR #5 (temuan WBS 5.3.3), #6 (pipeline sentimen WBS 9.1.1–9.1.3 di `scripts/sentiment/`), dan #7 (tooling + CI). Skrip sekarang ±8.500 baris. PR #8 (dokumentasi M4, benchmark 5 model sentimen, validasi manual WBS 9.1.1; 12 file) terbuka sejak 15 Des, CI hijau, belum di-review.
+**Kondisi main:** sejak 16 Des masuk PR #8 (dokumentasi, benchmark 5 model sentimen, validasi manual), #9 (README kerangka standar), dan #10 (panduan admin dipindah, rujukan WBS dihapus dari dokumen, skrip, dan output). Tidak ada PR terbuka, dan salinan lokal hanya punya branch `main` yang sinkron.
 
 **Yang sudah baik**
 
-- **CI quality gate paling ketat di antara keempat repo** (PR #7): ruff check → ruff format → pytest → validasi kontrak data → **cek reproducibility** (menjalankan ulang 5 generator lalu `git diff --exit-code -- data/`). Determinisme yang sebelumnya hanya dibuktikan manual sekarang dijaga otomatis di setiap PR.
+- **CI quality gate paling ketat di antara keempat repo**: ruff check → ruff format → pytest → validasi kontrak data → **cek reproducibility** (menjalankan ulang 5 generator lalu `git diff --exit-code -- data/`).
 - ruff dengan rule `E, F, I, B, UP` yang sama dengan `ai`, plus `.editorconfig`.
 - **30 test** di 7 file: kontrak data (termasuk kolom hilang/berlebih dan FK yatim), determinisme `clean_data`, dataset intent dan feedback, knowledge base, metrik, dan pipeline sentimen.
-- Pre-commit: ruff + ruff-format + hook kebersihan file (trailing whitespace, YAML/JSON valid, merge conflict, file besar).
+- Pre-commit: ruff + ruff-format + hook kebersihan file.
 - Dependensi di-pin `==` di `requirements.txt` dan `requirements-dev.txt`, plus `.python-version` (3.12) yang dipakai `setup-python` di CI.
 - Struktur konsisten dengan kontrak data v1.2.0 yang dipakai `api` dan `web`, `cleaning_log.csv` sebagai audit trail, split intent anti-leakage berbasis cluster, dan notebook EDA tersimpan lengkap dengan output.
-- Semua commit memakai Conventional Commits + nomor WBS, dan perubahan masuk lewat PR.
 
 **Masalah**
 
+Tidak ada temuan terbuka dari sisi tooling, CI, atau secret.
+
+---
+
+## Lintas Repository
+
 | # | Temuan | Dampak |
 | - | ------ | ------ |
-| D7 | PR #8 (dokumentasi M4 + benchmark + validasi manual) terbuka sejak 15 Des, belum di-review. Isinya termasuk `wbs-9-reconciliation-pr6-vs-pr20.md`, yang menjelaskan hubungan pipeline sentimen di `data` (#6) dengan model sentimen yang dipakai `ai` (#20). | Dokumen ini penting saat sidang agar tidak terlihat ada dua model sentimen yang bertentangan. Review dan merge sebelum tenggat. |
-| D5 | Salinan lokal di laptop ini: `main` sudah sinkron, tapi branch lama `feat/wbs-1.1.4-data-contract` (*ahead 10, behind 8*, sudah di-merge lewat PR #2) dan `docs/business-questions-metrics` masih ada. | Risiko kecil. Hapus branch lokal yang sudah di-merge supaya tidak ter-push tanpa sengaja. |
+| X1 | **8 PR sejak 16 Des di-merge tanpa approval:** `web` #41 (fitur feedback per event), #42; `api` #35 (`deploy.sh`), #36 (urutan event); `ai` #28, #30, #31; `data` #10. PR lain di periode yang sama di-approve. | CI hijau di semuanya. Untuk sisa waktu, usahakan satu review untuk perubahan di `src/` atau `app/`, terutama yang mengubah perilaku di live. |
+| X2 | **Branch protection belum aktif.** Ruleset `main` (larang hapus branch dan force push; di `ai` juga wajib 1 approval) sudah ada di keempat repo, tapi `enforcement: disabled`. Karena repo sekarang public, ruleset bisa diaktifkan di plan gratis. | Tidak wajib di H-1, karena wajib approval bisa menghambat merge mendadak. Mengaktifkan aturan larang force push dan hapus `main` aman dan tidak menghambat. |
 
 ---
 
@@ -173,8 +173,8 @@
 Guidebook **tidak menilai** linter atau CI secara langsung. Namun:
 
 - **Pemenuhan Indikator Teknis (40%)** dan **Penyelesaian Proyek (10%)** meminta *"bukti implementasi dan hasil pengujian"*.
-  Badge CI hijau + jumlah test yang lolos adalah bukti yang mudah ditunjukkan saat presentasi. `ai` (295 test) dan `data` (30 test + validasi kontrak + cek reproducibility) sudah punya keduanya. `api` punya 124 test, tinggal memasukkannya ke CI lewat PR #30 (A1). `web` belum punya test (W4).
-- **Demo ke penilai** memakai situs live. Chatbot web → `api` → `ai` sudah berjalan end-to-end dengan model dan RAG asli. Bot Telegram (penautan, chat, `/stop`) sudah bisa didemokan sejak 17 Des. Pengingat H-1 dan permintaan feedback H+1 dijadwalkan harian 09.00 WIB sejak 18 Des, dan jalan pertamanya belum diverifikasi (A3).
+  Badge CI hijau + jumlah test yang lolos adalah bukti yang mudah ditunjukkan saat presentasi. `api` (135 test, 129 di CI), `ai` (346 test), dan `data` (30 test + validasi kontrak + cek reproducibility) sudah punya keduanya. `web` belum punya test (W4) dan mengandalkan uji manual di spreadsheet.
+- **Demo ke penilai** memakai situs live, dan ketiga layanan live sama dengan `main`. Chatbot web → `api` → `ai` berjalan end-to-end dengan model dan RAG asli. Bot Telegram (penautan, chat, `/stop`, pengingat H-1, permintaan ulasan H+1, dan klasifikasi balasan) sudah terbukti di produksi. Yang harus dibereskan sebelum demo: event uji di halaman peserta (A11).
 - **Dokumentasi (20%)** dan **Peraturan Umum D.2** (README): lihat [audit-readme.md](audit-readme.md).
-- **Peraturan Umum D.3** (tidak ada credential di repo): aman. Riwayat git keempat repo bersih (dipindai 16 Des), `.env` tidak ter-track, dan `ai` punya detect-secrets. Ini penting karena keempat repo public.
+- **Peraturan Umum D.3** (tidak ada credential di repo): aman. Commit baru sejak 15 Des di semua branch bersih, `.env` tidak ter-track, dan `ai` punya detect-secrets. Ini penting karena keempat repo public.
 - **SQ-FS-13** (Git + GitHub): terpenuhi. Alur PR dipakai di semua repo.
