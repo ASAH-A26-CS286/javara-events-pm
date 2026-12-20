@@ -12,6 +12,6 @@
 | Repositori `javara-events-api` | https://github.com/ASAH-A26-CS286/javara-events-api | Back-end Express + Prisma. README + lokasi bukti Full-stack (endpoint, arsitektur, skema database, deploy). |
 | Repositori `javara-events-ai` | https://github.com/ASAH-A26-CS286/javara-events-ai | AI service FastAPI. README + lokasi bukti Gen AI (model intent dan sentimen, RAG, generator konten, evaluasi). |
 | Repositori `javara-events-data` | https://github.com/ASAH-A26-CS286/javara-events-data | Dataset sintetis, wrangling, EDA, dan knowledge base. README + lokasi bukti Data Science. |
-| Penggunaan produk | https://drive.google.com/file/d/1O3tWopdcHQtYR3Zv7pFNJjmywW-mJ1Bk/view?usp=drive_link | Dokumen panduan penggunaan produk (panduan peserta dan panduan admin dalam satu dokumen PDF terpisah. |
+| Penggunaan produk | https://drive.google.com/file/d/1O3tWopdcHQtYR3Zv7pFNJjmywW-mJ1Bk/view?usp=drive_link | Dokumen panduan penggunaan produk (panduan peserta dan panduan admin dalam satu dokumen PDF). |
 | Video pitching | https://youtu.be/1noYNGcuJuI | Video presentasi proyek di YouTube (visibilitas Unlisted, bisa ditonton siapa pun yang memiliki tautan), maksimal 10 menit. |
 | Slide presentasi | https://drive.google.com/file/d/1VvFYRrtSTpcNVTYBmMPTcl2yIuIWAgk6/view?usp=drive_link | Slide yang dipakai di video pitching, bisa dibaca terpisah sebagai ringkasan proyek. |
